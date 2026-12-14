@@ -8,7 +8,7 @@ import { CHRISTMAS } from '../utils/season'
 import { ClassesCard, ClassesPanel } from './Classes'
 import { ClassNews } from './ClassDesk'
 import { Celebration } from './Celebration'
-import { ChristmasTree, MerryChristmas, Present, SantaClaus, SantaHat, Snowfall, SnowBank, Snowman } from './Christmas'
+import { ChristmasTree, Garland, MerryChristmas, Present, SantaClaus, SantaHat, Snowflakes, Snowman } from './Christmas'
 import { Credit } from './Credit'
 import { ExercisesButton } from './Exercises'
 import { ThemeToggle } from './ThemeToggle'
@@ -43,9 +43,9 @@ export const StartScreen = () => {
 
   return (
     <main className="desk relative h-full overflow-y-auto">
-      {/* Christmas: snow falling and lying, a tree with presents, a snowman and Santa, all behind the rest. */}
-      <Snowfall amount={80} className="fixed" />
-      <SnowBank />
+      {/* Christmas: a garland at the top, snowflakes in the gaps, a tree with presents, a snowman and Santa, all behind the rest. */}
+      <Garland />
+      <Snowflakes />
       <ChristmasTree className="absolute bottom-4 left-3 w-16 md:bottom-5 md:left-6 md:w-36" />
       <Present className="absolute bottom-5 left-40 hidden w-12 md:block" />
       <Present className="absolute bottom-5 left-[13.5rem] hidden w-9 md:block" box="#C81D2A" />
@@ -59,12 +59,12 @@ export const StartScreen = () => {
           <h1 className="text-[30px] font-semibold tracking-[-0.025em] text-ink">Tu mesa de dibujo técnico</h1>
           <Credit className="mt-3 text-[24px] tracking-[-0.02em]" />
           <Celebration className="mt-3 px-3.5 py-1 text-[15px]" />
-          <MerryChristmas className="mt-2 text-[18px]" />
+          <MerryChristmas className="mt-4 text-[34px] leading-none max-sm:text-[28px]" />
           <button
             type="button"
             onClick={() => void openPdfDialog()}
             disabled={loading}
-            className="mt-8 flex h-12 items-center gap-2.5 rounded-2xl bg-white px-6 text-[15px] font-medium text-ink shadow-[var(--shadow-float)] outline-none transition-all duration-200 hover:-translate-y-px hover:shadow-[var(--shadow-float-hover)] focus-visible:ring-2 focus-visible:ring-accent/40 disabled:opacity-60"
+            className="xmas-frame mt-8 flex h-12 items-center gap-2.5 rounded-2xl bg-white px-6 text-[15px] font-medium text-ink shadow-[var(--shadow-float)] outline-none transition-all duration-200 hover:-translate-y-px hover:shadow-[var(--shadow-float-hover)] focus-visible:ring-2 focus-visible:ring-accent/40 disabled:opacity-60"
           >
             <FolderOpen size={18} className="text-accent" />
             {loading ? 'Abriendo…' : 'Abrir PDF o imagen'}
@@ -74,7 +74,7 @@ export const StartScreen = () => {
               type="button"
               onClick={() => void newBlankSheet()}
               disabled={loading}
-              className="flex h-12 items-center gap-2.5 rounded-2xl bg-white px-6 text-[15px] font-medium text-ink shadow-[var(--shadow-float)] outline-none transition-all duration-200 hover:-translate-y-px hover:shadow-[var(--shadow-float-hover)] focus-visible:ring-2 focus-visible:ring-accent/40 disabled:opacity-60"
+              className="xmas-frame flex h-12 items-center gap-2.5 rounded-2xl bg-white px-6 text-[15px] font-medium text-ink shadow-[var(--shadow-float)] outline-none transition-all duration-200 hover:-translate-y-px hover:shadow-[var(--shadow-float-hover)] focus-visible:ring-2 focus-visible:ring-accent/40 disabled:opacity-60"
             >
               <File size={18} className="text-accent" />
               Hoja en blanco

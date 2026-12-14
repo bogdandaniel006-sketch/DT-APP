@@ -29,7 +29,7 @@ import { OverlayLayer } from './OverlayLayer'
 import { PdfPages } from './PdfPageLayer'
 import { ShapesLayer } from './ShapesLayer'
 import { MIN_NAME_PX, NAME_SIZE, nameBaseline, nameExtent, nameReach } from './pointLabel'
-import { Snowfall } from '../components/Christmas'
+import { DeskChristmas } from '../components/Christmas'
 import { TextEditor } from './TextEditor'
 
 const HIT_PX = 7
@@ -525,8 +525,8 @@ export const Workspace = ({ spaceDown }: { spaceDown: boolean }) => {
       onContextMenu={(e) => e.preventDefault()}
       data-testid="workspace"
     >
-      {/* Christmas snow falls on the desk, behind the sheets: never over the drawing. */}
-      <Snowfall amount={40} />
+      {/* At Christmas a garland and snowflakes on the desk, behind the sheets: never over the drawing. */}
+      <DeskChristmas />
       <PdfPages rects={pageRects} fingerprint={fingerprint} view={view} visible={pdfVisible} />
       <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
         <g transform={`translate(${view.x} ${view.y}) scale(${view.scale})`}>

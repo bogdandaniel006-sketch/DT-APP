@@ -1324,7 +1324,7 @@ export const ClassesCard = () => {
   }
 
   return (
-    <aside aria-label="Tu clase" className="float animate-pop w-full max-w-[400px] rounded-3xl p-5 text-left sm:p-6">
+    <aside aria-label="Tu clase" className="float xmas-frame animate-pop w-full max-w-[400px] rounded-3xl p-5 text-left sm:p-6">
       <div className="flex items-center gap-3">
         <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-accent-soft text-accent">
           {current.role === 'teacher' ? <GraduationCap size={22} /> : <UserRound size={22} />}

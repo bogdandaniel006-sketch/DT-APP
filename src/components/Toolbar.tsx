@@ -53,9 +53,9 @@ export const Toolbar = () => {
     <nav
       aria-label="Herramientas"
       // A phone held upright: one row along the bottom that slides sideways. Held sideways: four columns.
-      className="float absolute left-4 top-4 z-20 grid grid-cols-2 gap-1 rounded-2xl p-1.5 short:left-2 short:top-2 short:grid-cols-4 max-sm:inset-x-2 max-sm:bottom-2 max-sm:top-auto max-sm:z-30 max-sm:flex max-sm:items-center"
+      className="float xmas-frame absolute left-4 top-4 z-20 grid grid-cols-2 gap-1 rounded-2xl p-1.5 short:left-2 short:top-2 short:grid-cols-4 max-sm:inset-x-2 max-sm:bottom-2 max-sm:top-auto max-sm:z-30 max-sm:flex max-sm:items-center"
     >
-      <SantaHat className="absolute -left-3 -top-3.5 z-10 w-9 -rotate-[24deg] max-sm:hidden short:hidden" />
+      <SantaHat className="absolute -right-5 -top-5 z-10 w-11 rotate-[24deg] max-sm:hidden short:hidden" />
       <div className="contents max-sm:no-scrollbar max-sm:flex max-sm:min-w-0 max-sm:flex-1 max-sm:gap-1 max-sm:overflow-x-auto">
       {TOOLS.map((t) => {
         // One button for both measuring modes; the bottom bar switches between them.

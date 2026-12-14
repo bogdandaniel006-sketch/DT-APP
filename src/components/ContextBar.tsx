@@ -507,7 +507,7 @@ export const ContextBar = () => {
       </div>
       {(showSelection || showPencil || measureTool || hatching) && (
         // Clear of the credit on the left and the pages on the right: a long bar goes on two lines.
-        <div className="float pointer-events-auto flex max-w-[calc(100%-400px)] flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 rounded-2xl px-3 py-2 max-sm:max-w-full max-sm:gap-2 max-sm:px-2 short:max-w-full" data-testid="context-bar">
+        <div className="float xmas-frame pointer-events-auto flex max-w-[calc(100%-400px)] flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 rounded-2xl px-3 py-2 max-sm:max-w-full max-sm:gap-2 max-sm:px-2 short:max-w-full" data-testid="context-bar">
           {showSelection ? (
             <SelectionInfo ids={selection} />
           ) : measureTool ? (
