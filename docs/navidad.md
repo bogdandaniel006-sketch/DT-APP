@@ -1,12 +1,12 @@
 # Temática de Navidad
 
-Del **1 de diciembre al 6 de enero** la web se viste de Navidad; el **7 de enero** vuelve sola a como
+Del **1 de diciembre al 15 de enero** la web se viste de Navidad; el **16 de enero** vuelve sola a como
 era antes, sin tocar nada. El resto del año no queda ningún resto navideño en pantalla.
 
 ## Cómo se enciende y se apaga
 
 - `index.html`: un script, antes de que se pinte nada, pone `data-season="navidad"` en `<html>` si la
-  fecha está entre el 1 de diciembre y el 6 de enero (hora del ordenador de cada visitante).
+  fecha está entre el 1 de diciembre y el 15 de enero (hora del ordenador de cada visitante).
 - `src/utils/season.ts`: `CHRISTMAS` lee ese atributo. Cada pieza navideña se dibuja solo si es `true`,
   y en otro caso cada componente muestra exactamente lo de siempre.
 - `src/index.css`: todos los estilos navideños van bajo `:root[data-season='navidad']` o en clases que
@@ -15,7 +15,7 @@ era antes, sin tocar nada. El resto del año no queda ningún resto navideño en
 Para cambiar las fechas, se cambian en los dos sitios: el script de `index.html` y `isChristmasDate`
 en `src/utils/season.ts`.
 
-## Cómo era antes (lo que vuelve el 7 de enero)
+## Cómo era antes (lo que vuelve el 16 de enero)
 
 - **Colores**: azul `#2563eb` (oscuro `#6aa8ff`) en botones, iconos y textos destacados; fondo de la
   mesa con una rejilla de **puntos** grises cada 22 px.

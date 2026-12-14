@@ -84,7 +84,7 @@ body {
 }
 
 /*
- * Christmas (data-season="navidad", 1 December to 6 January, see src/utils/season.ts): the
+ * Christmas (data-season="navidad", 1 December to 15 January, see src/utils/season.ts): the
  * interface turns red and white, the dots of the desk become tiny snowflakes, a garland hangs at the
  * top and the main panels get a candy-cane edge. The sheets, and what is drawn on them, keep their colours.
  */
