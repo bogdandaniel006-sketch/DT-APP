@@ -369,22 +369,40 @@ export const ExercisesButton = ({ variant }: { variant: 'start' | 'bar' }) => {
           onClick={() => setOpen(true)}
           aria-label="Ejercicios para practicar"
           className={`ml-1 flex h-9 items-center gap-1.5 whitespace-nowrap rounded-[10px] px-2.5 text-[12.5px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent/40 ${
-            CHRISTMAS ? 'blue-cane-frame font-bold text-[#2563EB] dark:text-[#5b93ff]' : open ? 'bg-accent text-white' : 'bg-accent-soft text-accent hover:bg-accent/20'
+            CHRISTMAS ? 'cane-box !p-[4px]' : open ? 'bg-accent text-white' : 'bg-accent-soft text-accent hover:bg-accent/20'
           }`}
         >
-          <BookOpen size={16} />
-          <span className={`hidden sm:inline ${CHRISTMAS ? 'candy-cane blue' : ''}`}>Ejercicios</span>
+          {CHRISTMAS ? (
+            <span className="flex h-full items-center gap-1.5 rounded-[7px] bg-[#2563EB] px-2 text-white dark:bg-[#6aa8ff] dark:text-[#1c1f24]">
+              <BookOpen size={16} />
+              <span className="hidden sm:inline">Ejercicios</span>
+            </span>
+          ) : (
+            <>
+              <BookOpen size={16} />
+              <span className="hidden sm:inline">Ejercicios</span>
+            </>
+          )}
         </button>
       ) : (
         <button
           type="button"
           onClick={() => setOpen(true)}
           className={`mt-3 flex h-12 items-center gap-2.5 rounded-2xl px-6 text-[15px] shadow-[var(--shadow-float)] outline-none transition-all duration-200 hover:-translate-y-px hover:shadow-[var(--shadow-float-hover)] focus-visible:ring-2 focus-visible:ring-accent/40 ${
-            CHRISTMAS ? 'blue-cane-frame font-bold text-[#2563EB] dark:text-[#5b93ff]' : 'bg-accent font-medium text-white'
+            CHRISTMAS ? 'cane-box !h-14 !p-[6px] font-medium' : 'bg-accent font-medium text-white'
           }`}
         >
-          <BookOpen size={18} />
-          {CHRISTMAS ? <span className="candy-cane blue">Ejercicios para practicar</span> : 'Ejercicios para practicar'}
+          {CHRISTMAS ? (
+            <span className="flex h-full items-center gap-2.5 rounded-xl bg-[#2563EB] px-6 text-white dark:bg-[#6aa8ff] dark:text-[#1c1f24]">
+              <BookOpen size={18} />
+              Ejercicios para practicar
+            </span>
+          ) : (
+            <>
+              <BookOpen size={18} />
+              Ejercicios para practicar
+            </>
+          )}
         </button>
       )}
       {open && <ExercisesPanel onClose={() => setOpen(false)} />}

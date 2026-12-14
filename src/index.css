@@ -180,30 +180,30 @@ body {
 }
 
 /*
- * Candy-cane lettering: red (or blue) and white stripes running diagonally through the letters,
- * still, like a picture. On the light desk a hair-thin dark edge keeps the white stripes apart from it.
+ * A candy-cane box: a rounded frame of broad red and white diagonal stripes, with what it holds
+ * on a plain ground in the middle (the credit, the exercises button). A hair-thin dark edge on
+ * the light desk keeps its white stripes apart from it.
  */
-.candy-cane {
-  --cane: #d62b35;
-  background-image: repeating-linear-gradient(135deg, var(--cane) 0 0.3em, #ffffff 0.3em 0.6em);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-stroke: 0.35px rgba(15, 23, 42, 0.6);
+.cane-box {
+  display: inline-flex;
+  padding: max(5px, 0.32em);
+  border-radius: 999px;
+  background: repeating-linear-gradient(-45deg, #d62b35 0 9px, #ffffff 9px 18px);
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.28);
 }
-.candy-cane.blue {
-  --cane: #2563eb;
+:root[data-theme='dark'] .cane-box {
+  box-shadow: none;
 }
-:root[data-theme='dark'] .candy-cane {
-  -webkit-text-stroke: 0;
+.cane-box > .cane-inner {
+  border-radius: 999px;
+  padding: 0.25em 0.75em;
+  background: var(--color-white);
 }
-
-/* The exercises button at Christmas: white, edged by a blue and white candy cane. */
-.blue-cane-frame {
-  border: 2.5px solid transparent;
-  background:
-    linear-gradient(var(--color-white), var(--color-white)) padding-box,
-    repeating-linear-gradient(-45deg, #2563eb 0 7px, #ffffff 7px 14px) border-box;
+button.cane-box {
+  border-radius: 14px;
+}
+button.cane-box.\!h-14 {
+  border-radius: 20px;
 }
 
 @media (prefers-reduced-motion: reduce) {
