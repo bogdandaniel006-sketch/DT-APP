@@ -15,6 +15,7 @@ import {
 } from '../data/exercises'
 import { loadPdfFromUrl } from '../state/actions'
 import { SheetPreview } from './SheetPreview'
+import { CHRISTMAS } from '../utils/season'
 import { IconButton } from './ui/IconButton'
 
 /** A drawing for each topic's square; topics without one get the book. */
@@ -368,20 +369,22 @@ export const ExercisesButton = ({ variant }: { variant: 'start' | 'bar' }) => {
           onClick={() => setOpen(true)}
           aria-label="Ejercicios para practicar"
           className={`ml-1 flex h-9 items-center gap-1.5 whitespace-nowrap rounded-[10px] px-2.5 text-[12.5px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent/40 ${
-            open ? 'bg-accent text-white' : 'bg-accent-soft text-accent hover:bg-accent/20'
+            CHRISTMAS ? 'blue-cane-frame font-bold text-[#2563EB] dark:text-[#5b93ff]' : open ? 'bg-accent text-white' : 'bg-accent-soft text-accent hover:bg-accent/20'
           }`}
         >
           <BookOpen size={16} />
-          <span className="hidden sm:inline">Ejercicios</span>
+          <span className={`hidden sm:inline ${CHRISTMAS ? 'candy-cane blue' : ''}`}>Ejercicios</span>
         </button>
       ) : (
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="mt-3 flex h-12 items-center gap-2.5 rounded-2xl bg-accent px-6 text-[15px] font-medium text-white shadow-[var(--shadow-float)] outline-none transition-all duration-200 hover:-translate-y-px hover:shadow-[var(--shadow-float-hover)] focus-visible:ring-2 focus-visible:ring-accent/40"
+          className={`mt-3 flex h-12 items-center gap-2.5 rounded-2xl px-6 text-[15px] shadow-[var(--shadow-float)] outline-none transition-all duration-200 hover:-translate-y-px hover:shadow-[var(--shadow-float-hover)] focus-visible:ring-2 focus-visible:ring-accent/40 ${
+            CHRISTMAS ? 'blue-cane-frame font-bold text-[#2563EB] dark:text-[#5b93ff]' : 'bg-accent font-medium text-white'
+          }`}
         >
           <BookOpen size={18} />
-          Ejercicios para practicar
+          {CHRISTMAS ? <span className="candy-cane blue">Ejercicios para practicar</span> : 'Ejercicios para practicar'}
         </button>
       )}
       {open && <ExercisesPanel onClose={() => setOpen(false)} />}

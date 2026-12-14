@@ -185,24 +185,6 @@ export const LightLetters = ({ text, className = '' }: { text: string; className
   )
 }
 
-/** Words striped as a candy cane: the letters red and white in turn. */
-export const CandyText = ({ text }: { text: string }) => {
-  let n = 0
-  return (
-    <span className="candy-text" aria-label={text} role="img">
-      {[...text].map((ch, i) =>
-        ch === ' ' ? (
-          <span key={i}> </span>
-        ) : (
-          <span key={i} className={n++ % 2 ? 'candy-white' : 'candy-red'} aria-hidden>
-            {ch}
-          </span>
-        ),
-      )}
-    </span>
-  )
-}
-
 /** The lit sign of the start screen. */
 export const MerryChristmas = ({ className = '' }: { className?: string }) =>
   CHRISTMAS ? <LightLetters text="¡Feliz Navidad!" className={className} /> : null

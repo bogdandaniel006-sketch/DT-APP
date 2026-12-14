@@ -179,19 +179,31 @@ body {
   }
 }
 
-/* Words striped as a candy cane: red and white letters, the white ones edged in red. */
-.candy-text .candy-red {
-  color: #d62b35;
+/*
+ * Candy-cane lettering: red (or blue) and white stripes running diagonally through the letters,
+ * still, like a picture. On the light desk a hair-thin dark edge keeps the white stripes apart from it.
+ */
+.candy-cane {
+  --cane: #d62b35;
+  background-image: repeating-linear-gradient(135deg, var(--cane) 0 0.3em, #ffffff 0.3em 0.6em);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 0.35px rgba(15, 23, 42, 0.6);
 }
-.candy-text .candy-white {
-  color: #ffffff;
-  text-shadow: 0.6px 0.6px 0 #b81f29, -0.6px -0.6px 0 #b81f29, 0.6px -0.6px 0 #b81f29, -0.6px 0.6px 0 #b81f29;
+.candy-cane.blue {
+  --cane: #2563eb;
 }
-:root[data-theme='dark'] .candy-text .candy-red {
-  color: #f0525d;
+:root[data-theme='dark'] .candy-cane {
+  -webkit-text-stroke: 0;
 }
-:root[data-theme='dark'] .candy-text .candy-white {
-  text-shadow: none;
+
+/* The exercises button at Christmas: white, edged by a blue and white candy cane. */
+.blue-cane-frame {
+  border: 2.5px solid transparent;
+  background:
+    linear-gradient(var(--color-white), var(--color-white)) padding-box,
+    repeating-linear-gradient(-45deg, #2563eb 0 7px, #ffffff 7px 14px) border-box;
 }
 
 @media (prefers-reduced-motion: reduce) {
