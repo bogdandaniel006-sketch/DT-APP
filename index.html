@@ -14,6 +14,9 @@
       try {
         if (localStorage.getItem('lamina:tema') === 'oscuro') document.documentElement.dataset.theme = 'dark'
       } catch {}
+      // Christmas, 1 December to 6 January: red and white, and snow (see src/utils/season.ts).
+      var hoy = new Date()
+      if (hoy.getMonth() === 11 || (hoy.getMonth() === 0 && hoy.getDate() <= 6)) document.documentElement.dataset.season = 'navidad'
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

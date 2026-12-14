@@ -2,6 +2,7 @@ import { useEffect, useState, type DragEvent } from 'react'
 import { Workspace } from './canvas/Workspace'
 import { ConsentNotice } from './components/ConsentNotice'
 import { ContextBar } from './components/ContextBar'
+import { ChristmasTree, Snowman } from './components/Christmas'
 import { Credit } from './components/Credit'
 import { PageNav } from './components/PageNav'
 import { StartScreen } from './components/StartScreen'
@@ -130,8 +131,10 @@ export const App = () => {
             <PupilSendBar />
             <ClassNews place="desk" />
             <SendWindow />
-            <div className="pointer-events-none absolute bottom-4 left-5 z-10 hidden sm:block short:hidden">
+            <div className="pointer-events-none absolute bottom-4 left-5 z-10 hidden items-end gap-1.5 sm:flex short:hidden">
               <Credit className="text-[12.5px] opacity-75" />
+              <ChristmasTree className="-mb-0.5 w-5" />
+              <Snowman className="-mb-0.5 w-4" />
             </div>
             {error && (
               <div className="animate-rise float absolute left-1/2 top-4 z-40 -translate-x-1/2 rounded-xl px-4 py-2 text-[13px] text-red-600">

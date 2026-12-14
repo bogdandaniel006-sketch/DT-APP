@@ -45,6 +45,7 @@ import { documentStore } from '../state/documentStore'
 import { touchStore } from '../utils/device'
 import { baseName } from '../utils/download'
 import { pickPdf } from '../utils/filePicker'
+import { SantaHat } from './Christmas'
 import { ExercisesPanel } from './Exercises'
 import { IconButton } from './ui/IconButton'
 
@@ -1325,8 +1326,9 @@ export const ClassesCard = () => {
   return (
     <aside aria-label="Tu clase" className="float animate-pop w-full max-w-[400px] rounded-3xl p-5 text-left sm:p-6">
       <div className="flex items-center gap-3">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-accent-soft text-accent">
+        <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-accent-soft text-accent">
           {current.role === 'teacher' ? <GraduationCap size={22} /> : <UserRound size={22} />}
+          <SantaHat className="absolute -right-3 -top-4 w-8 rotate-[16deg]" />
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-medium uppercase tracking-wider text-faint">{current.role === 'teacher' ? 'Tu clase · profesor' : 'Tu clase · alumno'}</p>
@@ -1390,6 +1392,7 @@ const ClassesCorner = () => (
   >
     <GraduationCap size={16} className="text-accent" />
     Clases
+    <SantaHat className="absolute -right-3 -top-3.5 w-7 rotate-[18deg]" />
   </button>
 )
 

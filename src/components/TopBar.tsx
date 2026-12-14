@@ -15,6 +15,7 @@ import { ControlsMenu } from './ControlsMenu'
 import { Celebration } from './Celebration'
 import { Credit } from './Credit'
 import { ExercisesButton } from './Exercises'
+import { FairyLights } from './Christmas'
 import { Logo } from './Logo'
 import { ThemeToggle } from './ThemeToggle'
 import { IconButton } from './ui/IconButton'
@@ -272,6 +273,7 @@ export const TopBar = () => {
   return (
     <header className="relative z-30 flex h-12 shrink-0 items-center gap-1 bg-white px-3 shadow-[0_1px_0_rgba(15,23,42,0.05),0_4px_18px_rgba(15,23,42,0.04)]">
       <Logo />
+      <FairyLights className="-bottom-[14px] z-[31]" />
       {fileName && (
         <span className="ml-3 max-w-[32vw] truncate text-[12.5px] text-muted max-sm:hidden short:hidden" title={fileName}>
           {fileName}
