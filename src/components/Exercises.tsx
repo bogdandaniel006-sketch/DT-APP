@@ -189,7 +189,7 @@ export const ExercisesPanel = ({ onClose, onPick }: { onClose: () => void; onPic
         role="dialog"
         aria-modal="true"
         aria-label="Ejercicios para practicar"
-        className="animate-pop flex max-h-full w-full max-w-4xl flex-col rounded-3xl bg-white shadow-[0_10px_36px_rgba(15,23,42,0.14)]"
+        className="xmas-wreath animate-pop flex max-h-full w-full max-w-4xl flex-col rounded-3xl bg-white shadow-[0_10px_36px_rgba(15,23,42,0.14)]"
       >
         <header className="flex items-center gap-2 px-4 pb-2 pt-4 sm:px-6 sm:pt-5">
           {topic ? (
@@ -358,6 +358,10 @@ export const ExercisesPanel = ({ onClose, onPick }: { onClose: () => void; onPic
   )
 }
 
+/** At Christmas, when the accent turns red, the exercises keep their own blue. */
+const EXERCISES_BLUE = 'bg-[#2563EB] text-white dark:bg-[#6aa8ff] dark:text-[#1c1f24]'
+const EXERCISES_BLUE_SOFT = 'bg-[#eef3fe] text-[#2563EB] hover:bg-[#2563EB]/20 dark:bg-[#1f2b3d] dark:text-[#6aa8ff]'
+
 /** Entry to the exercise library: a full button on the start screen, a labelled one on the desk. */
 export const ExercisesButton = ({ variant }: { variant: 'start' | 'bar' }) => {
   const [open, setOpen] = useState(false)
@@ -369,40 +373,22 @@ export const ExercisesButton = ({ variant }: { variant: 'start' | 'bar' }) => {
           onClick={() => setOpen(true)}
           aria-label="Ejercicios para practicar"
           className={`ml-1 flex h-9 items-center gap-1.5 whitespace-nowrap rounded-[10px] px-2.5 text-[12.5px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent/40 ${
-            CHRISTMAS ? 'cane-box !p-[4px]' : open ? 'bg-accent text-white' : 'bg-accent-soft text-accent hover:bg-accent/20'
+            CHRISTMAS ? (open ? EXERCISES_BLUE : EXERCISES_BLUE_SOFT) : open ? 'bg-accent text-white' : 'bg-accent-soft text-accent hover:bg-accent/20'
           }`}
         >
-          {CHRISTMAS ? (
-            <span className="flex h-full items-center gap-1.5 rounded-[7px] bg-[#2563EB] px-2 text-white dark:bg-[#6aa8ff] dark:text-[#1c1f24]">
-              <BookOpen size={16} />
-              <span className="hidden sm:inline">Ejercicios</span>
-            </span>
-          ) : (
-            <>
-              <BookOpen size={16} />
-              <span className="hidden sm:inline">Ejercicios</span>
-            </>
-          )}
+          <BookOpen size={16} />
+          <span className="hidden sm:inline">Ejercicios</span>
         </button>
       ) : (
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className={`mt-3 flex h-12 items-center gap-2.5 rounded-2xl px-6 text-[15px] shadow-[var(--shadow-float)] outline-none transition-all duration-200 hover:-translate-y-px hover:shadow-[var(--shadow-float-hover)] focus-visible:ring-2 focus-visible:ring-accent/40 ${
-            CHRISTMAS ? 'cane-box !h-14 !p-[6px] font-medium' : 'bg-accent font-medium text-white'
+          className={`mt-3 flex h-12 items-center gap-2.5 rounded-2xl px-6 text-[15px] font-medium shadow-[var(--shadow-float)] outline-none transition-all duration-200 hover:-translate-y-px hover:shadow-[var(--shadow-float-hover)] focus-visible:ring-2 focus-visible:ring-accent/40 ${
+            CHRISTMAS ? EXERCISES_BLUE : 'bg-accent text-white'
           }`}
         >
-          {CHRISTMAS ? (
-            <span className="flex h-full items-center gap-2.5 rounded-xl bg-[#2563EB] px-6 text-white dark:bg-[#6aa8ff] dark:text-[#1c1f24]">
-              <BookOpen size={18} />
-              Ejercicios para practicar
-            </span>
-          ) : (
-            <>
-              <BookOpen size={18} />
-              Ejercicios para practicar
-            </>
-          )}
+          <BookOpen size={18} />
+          Ejercicios para practicar
         </button>
       )}
       {open && <ExercisesPanel onClose={() => setOpen(false)} />}

@@ -15,6 +15,7 @@ import { ControlsMenu } from './ControlsMenu'
 import { Celebration } from './Celebration'
 import { Credit } from './Credit'
 import { ExercisesButton } from './Exercises'
+import { MerryChristmas } from './Christmas'
 import { Logo } from './Logo'
 import { ThemeToggle } from './ThemeToggle'
 import { IconButton } from './ui/IconButton'
@@ -301,6 +302,7 @@ export const TopBar = () => {
         <Credit className="text-[12px] opacity-80" />
       </div>
       <Celebration className="ml-3 text-[12px] max-md:hidden short:hidden" />
+      <MerryChristmas className="mx-auto text-[19px] leading-none max-xl:hidden" />
 
       <div className="ml-auto flex items-center gap-0.5">
         <ThemeToggle className="mr-1 max-sm:hidden short:hidden" />

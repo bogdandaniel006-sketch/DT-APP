@@ -45,10 +45,12 @@ y este documento.
 Cambios en archivos que ya existían (cada uno con su versión «fuera de temporada» igual a la de antes):
 
 - `index.html`: el script de la temporada.
-- `src/index.css`: el bloque que empieza por «Christmas (data-season="navidad"…» y el de `.cane-box`.
+- `src/index.css`: el bloque que empieza por «Christmas (data-season="navidad"…», el de `.xmas-wreath` y el de `.cane-box`.
 - `src/components/Logo.tsx`: logo con gorro (`ChristmasLogo`) o el de siempre.
 - `src/components/Credit.tsx`: crédito en recuadro de bastón o el de siempre.
-- `src/components/Exercises.tsx`: botones de Ejercicios en recuadro de bastón o los de siempre.
+- `src/components/Exercises.tsx`: botones de Ejercicios en su azul de siempre (el acento pasa a rojo) y la
+  ventana de la biblioteca rodeada por una guirnalda con lazos (clase `xmas-wreath`).
+- `src/components/TopBar.tsx`: «¡Feliz Navidad!» con letras de luces en el centro de la barra de arriba.
 - `src/components/StartScreen.tsx`: guirnalda, copos, árbol, regalos, Papá Noel, muñeco, gorro del
   triángulo, «¡Feliz Navidad!» y bordes de los botones.
 - `src/components/Toolbar.tsx`, `ContextBar.tsx`, `Classes.tsx`: gorros y la clase `xmas-frame`.
