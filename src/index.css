@@ -157,18 +157,30 @@ body {
   animation: bulb 2.2s ease-in-out infinite alternate;
 }
 .light-letter.c0 {
-  color: #e4313c;
-  text-shadow: 0 0 6px rgba(228, 49, 60, 0.7), 0 0 14px rgba(228, 49, 60, 0.45);
+  --bulb: #e4313c;
+  --glow: rgba(228, 49, 60, 0.55);
 }
 .light-letter.c1 {
-  color: #ffffff;
-  text-shadow:
-    1px 1px 0 #9e1620, -1px -1px 0 #9e1620, 1px -1px 0 #9e1620, -1px 1px 0 #9e1620,
-    0 0 10px rgba(255, 233, 168, 0.9);
+  --bulb: #ffffff;
+  --glow: rgba(255, 233, 168, 0.85);
 }
 .light-letter.c2 {
-  color: #f2b630;
-  text-shadow: 0 0 6px rgba(242, 182, 48, 0.75), 0 0 14px rgba(242, 182, 48, 0.45);
+  --bulb: #f2b630;
+  --glow: rgba(242, 182, 48, 0.6);
+}
+.light-letter {
+  color: var(--bulb);
+}
+/* On the dark desk the bulbs simply glow; the white ones with a red edge. */
+:root[data-theme='dark'] .light-letter {
+  text-shadow: 0 0 6px var(--glow), 0 0 14px var(--glow);
+}
+:root[data-theme='dark'] .light-letter.c1 {
+  text-shadow: 1px 0 0 #9e1620, -1px 0 0 #9e1620, 0 1px 0 #9e1620, 0 -1px 0 #9e1620, 0.7px 0.7px 0 #9e1620, -0.7px -0.7px 0 #9e1620, 0.7px -0.7px 0 #9e1620, -0.7px 0.7px 0 #9e1620, 0 0 10px var(--glow);
+}
+/* On the light desk every letter wears the same thin dark-red edge, so all are alike in weight and read clearly. */
+:root:not([data-theme='dark']) .light-letter {
+  text-shadow: 1px 0 0 #6b1119, -1px 0 0 #6b1119, 0 1px 0 #6b1119, 0 -1px 0 #6b1119, 0.7px 0.7px 0 #6b1119, -0.7px -0.7px 0 #6b1119, 0.7px -0.7px 0 #6b1119, -0.7px 0.7px 0 #6b1119, 0 0 7px var(--glow);
 }
 @keyframes bulb {
   0% {
