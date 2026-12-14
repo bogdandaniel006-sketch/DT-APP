@@ -35,7 +35,7 @@ El último estado de la web **antes** de la Navidad es el commit `c5cb8f7`
 | `d48c1bc` | Primera versión (rojo y blanco, copos, gorros, árbol, muñeco, luces) |
 | `6de46bb` | Rehecha: logo con gorro, guirnalda, letras de luces, bordes de bastón |
 | `cbaa839` | Letras con rayas de bastón (sustituido después) |
-| siguiente | «Hecho por Dani de Miguel» y «Ejercicios» en recuadros de bastón; este documento |
+| `d48cd43` | «Hecho por Dani de Miguel» y «Ejercicios» en recuadros de bastón; este documento |
 
 ## Qué toca la Navidad (por si se quiere quitar del todo)
 
