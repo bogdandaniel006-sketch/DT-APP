@@ -31,6 +31,7 @@ const FIXED: { title: string; controls: Control[] }[] = [
       { keys: 'Número + Intro', action: 'Medida exacta mientras trazas: longitud, radio, ángulo o distancia de la paralela' },
       { keys: 'Alt', action: 'Perpendicular y paralela hacia los dos lados; mueve la escuadra o el cartabón sin enganche' },
       { keys: 'Esc · clic derecho', action: 'Cancela el trazo en curso' },
+      { keys: 'Intro · ⇧ Intro', action: 'Texto: Intro lo coloca; Shift + Intro baja a la línea siguiente' },
     ],
   },
   {

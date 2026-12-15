@@ -86,3 +86,32 @@ export const ConicIcon = () => (
     <path d="M3 12h18M12 6.5v11" strokeWidth={1.2} strokeDasharray="2 2" />
   </Icon>
 )
+
+/** The ground line with its two marks under it. */
+export const GroundLineIcon = () => (
+  <Icon>
+    <path d="M2.5 11h19" strokeWidth={1.9} />
+    <path d="M4 14.5h4.5M15.5 14.5H20" strokeWidth={1.5} />
+  </Icon>
+)
+
+/** A reference line: at right angles across the ground line, through a point. */
+export const ReferralIcon = () => (
+  <Icon>
+    <path d="M3 13h18" strokeWidth={1.7} />
+    <path d="M12 3v18" strokeWidth={1.3} strokeDasharray="2 2" />
+    <circle cx="12" cy="6.5" r="1.8" fill="currentColor" stroke="none" />
+    <circle cx="12" cy="18" r="1.8" fill="currentColor" stroke="none" />
+  </Icon>
+)
+
+/** Dihedral mode: a ground line with a point's two projections. */
+export const DihedralIcon = () => (
+  <Icon>
+    <path d="M2.5 12h19" strokeWidth={1.8} />
+    <path d="M4 15h3.5M16.5 15H20" strokeWidth={1.4} />
+    <path d="M12 5v14" strokeWidth={1.1} strokeDasharray="1.6 1.8" />
+    <circle cx="12" cy="6" r="1.7" fill="currentColor" stroke="none" />
+    <circle cx="12" cy="18.5" r="1.7" fill="currentColor" stroke="none" />
+  </Icon>
+)

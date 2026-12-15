@@ -1,5 +1,5 @@
 import { DIMENSION_SIZE, DIMENSION_WIDTH, dimensionFigure, dimensionParts } from '../canvas/dimension'
-import { geometryPath } from '../canvas/paths'
+import { drawnPath } from '../canvas/paths'
 import { NAME_SIZE, nameBaseline, nameReach } from '../canvas/pointLabel'
 import { LAYER_OPACITY, pencilStroke, sheetColor } from '../canvas/style'
 import { LINE_HEIGHT, textLines, textSize } from '../geometry/text'
@@ -48,7 +48,7 @@ export const exportPng = async (shapes: readonly Shape[], pageIndex: number, inc
     const { color, width, dash } = pencilStroke(s.pencil, getSession()?.dark)
     ctx.globalAlpha = LAYER_OPACITY[s.layer]
     ctx.setLineDash(dash ?? [])
-    const path = new Path2D(geometryPath(s, mmToPt(0.5)))
+    const path = new Path2D(drawnPath(s, mmToPt(0.5)))
     /** Writes a name around its anchor, where it covers the fewest strokes, as on screen. */
     const writeName = (g: GeometryShape, name: string) => {
       const at = nameBaseline(g, name, NAME_SIZE, (anchor) => [...onPage, ...detectedNear(pageIndex, anchor, nameReach(name, NAME_SIZE)).curves])

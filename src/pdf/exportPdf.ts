@@ -10,6 +10,7 @@ import { HATCH_WIDTH } from '../canvas/HatchLayer'
 import { baseName, downloadBlob } from '../utils/download'
 import { detectedNear } from './detect'
 import { stamp } from './make'
+import { groundTicks } from '../geometry/dihedral'
 import { getSession } from './session'
 
 const hexToRgb = (hex: string) => {
@@ -76,6 +77,10 @@ export const exportPdf = async (shapes: readonly Shape[]) => {
             lineCap: LineCapStyle.Round,
             dashArray: s.dimension ? undefined : dashArray,
           })
+          // A ground line carries its two marks under it.
+          if (s.groundLine)
+            for (const [from, to] of groundTicks(s.a, s.b))
+              page.drawLine({ start: toPdf(from), end: toPdf(to), thickness: width, color: style.color, opacity: style.opacity, lineCap: LineCapStyle.Round })
           break
         case 'circle': {
           const c = toPdf(s.c)

@@ -48,6 +48,8 @@ export interface AppState {
   naming: NamingRequest | null
   /** Letter height new texts are written with, in millimetres on paper. */
   textSize: number
+  /** Dihedral mode (sistema diédrico): ground line, projections in pairs, Greek plane names. */
+  dihedral: boolean
 }
 
 export interface NamingRequest {
@@ -65,6 +67,15 @@ const defaultInstrument = (size: number): InstrumentState => ({
   size,
   flipped: false,
 })
+
+const DIHEDRAL_KEY = 'lamina:diedrico'
+const readDihedral = () => {
+  try {
+    return localStorage.getItem(DIHEDRAL_KEY) === 'si'
+  } catch {
+    return false
+  }
+}
 
 export const appStore = createStore<AppState>({
   phase: 'boot',
@@ -95,6 +106,7 @@ export const appStore = createStore<AppState>({
   measuresVisible: true,
   naming: null,
   textSize: DEFAULT_TEXT_MM,
+  dihedral: readDihedral(),
 })
 
 export const MIN_SCALE = 0.1
@@ -191,6 +203,17 @@ appStore.subscribe(() => {
   const current = pageAt(pageRects, center)
   if (current !== page) appStore.set({ page: current })
 })
+
+/** Turns dihedral mode on or off; it is remembered on this browser. Its own tools go back to the line. */
+export const setDihedral = (on: boolean) => {
+  try {
+    localStorage.setItem(DIHEDRAL_KEY, on ? 'si' : 'no')
+  } catch {
+    /* remembered until the page is closed */
+  }
+  const { tool } = appStore.get()
+  appStore.set({ dihedral: on, ...(!on && (tool === 'groundline' || tool === 'referral') && { tool: 'line' as ToolId }) })
+}
 
 export const setTool = (tool: ToolId) => {
   const { instruments } = appStore.get()

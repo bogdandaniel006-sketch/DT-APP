@@ -21,6 +21,9 @@ import { conicStore } from '../tools/conicTool'
 import { MenuItem, Popover } from './ui/Popover'
 import { Segmented } from './ui/Segmented'
 import { ExactEntry } from './ExactEntry'
+import { placeAutomaticGroundLine } from '../tools/dihedralTools'
+import { GroundLineIcon } from './ToolIcons'
+import { GreekPicker } from './GreekPicker'
 import { Tooltip } from './ui/Tooltip'
 
 const PENCIL_TOOLS: readonly ToolId[] = ['point', 'text', 'dimension', 'line', 'perpendicular', 'parallel', 'bisector', 'compass', 'arc', 'conic', 'freehand', 'escuadra', 'cartabon']
@@ -230,6 +233,7 @@ const CompassOptions = ({ tool }: { tool: 'compass' | 'arc' }) => {
  * Enter or when leaving the field (one undo step). A name can be emptied to remove it; a text cannot.
  */
 const NameField = ({ id, name, writing, label = 'Nombre', placeholder }: { id: string; name: string; writing: boolean; label?: string; placeholder?: string }) => {
+  const dihedral = useStore(appStore, (s) => s.dihedral)
   const [value, setValue] = useState(name)
   useEffect(() => setValue(name), [name, id])
   const commit = () => {
@@ -263,6 +267,15 @@ const NameField = ({ id, name, writing, label = 'Nombre', placeholder }: { id: s
           writing ? 'w-52 font-normal' : 'w-[4.5rem] text-center font-semibold placeholder:font-normal placeholder:text-faint'
         }`}
       />
+      {dihedral && !writing && (
+        <GreekPicker
+          onPick={(ch) => {
+            const next = normalizePointName(value + ch)
+            setValue(next)
+            if (next !== name) documentActions.update([id], (s) => ({ ...s, name: next || undefined }))
+          }}
+        />
+      )}
     </label>
   )
 }
@@ -487,8 +500,9 @@ export const ContextBar = () => {
   const hatching = tool === 'hatch'
   const hatch = useStore(hatchStore, (s) => s)
   const instrument = tool === 'escuadra' || tool === 'cartabon' ? tool : null
+  const ground = tool === 'groundline'
 
-  if (!hint && !showSelection && !showPencil && !measureTool && !hatching) return null
+  if (!hint && !showSelection && !showPencil && !measureTool && !hatching && !ground) return null
 
   return (
     // On a phone it sits above the row of tools, and its options wrap instead of running off the screen.
@@ -505,13 +519,22 @@ export const ContextBar = () => {
         )}
         <ExactEntry />
       </div>
-      {(showSelection || showPencil || measureTool || hatching) && (
+      {(showSelection || showPencil || measureTool || hatching || ground) && (
         // Clear of the credit on the left and the pages on the right: a long bar goes on two lines.
         <div className="float xmas-frame pointer-events-auto flex max-w-[calc(100%-400px)] flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 rounded-2xl px-3 py-2 max-sm:max-w-full max-sm:gap-2 max-sm:px-2 short:max-w-full" data-testid="context-bar">
           {showSelection ? (
             <SelectionInfo ids={selection} />
           ) : measureTool ? (
             <MeasureOptions tool={measureTool} />
+          ) : ground ? (
+            <button
+              type="button"
+              onClick={placeAutomaticGroundLine}
+              className="flex h-8 items-center gap-1.5 rounded-lg bg-accent-soft px-3 text-[12.5px] font-medium text-accent outline-none transition-colors hover:bg-accent/20 focus-visible:ring-2 focus-visible:ring-accent/40"
+            >
+              <GroundLineIcon />
+              Trazar automática, de lado a lado de la hoja
+            </button>
           ) : hatching ? (
             <>
               <HatchOptions angle={hatch.angle} spacing={hatch.spacing} onChange={(patch) => hatchStore.set(patch)} />

@@ -1,5 +1,6 @@
 import { arcEndPoint, arcStartPoint } from '../geometry/primitives'
-import type { Geometry } from '../types'
+import { groundTicksPath } from '../geometry/dihedral'
+import type { Geometry, Shape } from '../types'
 
 const n = (v: number) => Math.round(v * 1000) / 1000
 
@@ -30,3 +31,7 @@ export const geometryPath = (g: Geometry, pointRadius = 1.2): string => {
       return g.pts.map((q, i) => `${i ? 'L' : 'M'}${n(q.x)} ${n(q.y)}`).join('') + (g.pts.length === 1 ? 'Z' : '')
   }
 }
+
+/** The path of a drawn shape as it shows on paper: its geometry, plus the marks of a ground line. */
+export const drawnPath = (s: Shape & Geometry, pointRadius = 1.2): string =>
+  geometryPath(s, pointRadius) + (s.kind === 'segment' && s.groundLine ? groundTicksPath(s.a, s.b) : '')

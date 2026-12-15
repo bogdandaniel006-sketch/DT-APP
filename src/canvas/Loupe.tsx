@@ -6,7 +6,7 @@ import { mmToPt } from '../geometry/units'
 import { getSession } from '../pdf/session'
 import { appStore } from '../state/appStore'
 import type { GeometryShape, Vec, View } from '../types'
-import { geometryPath } from './paths'
+import { drawnPath } from './paths'
 import { ACCENT, LAYER_OPACITY, pencilStroke, sheetColor } from './style'
 
 const SIZE = 132
@@ -106,8 +106,8 @@ export const Loupe = ({ cursor, view, rects, shapes, snap, viewport }: Props) =>
       const { color, width, dash } = pencilStroke(s.pencil, appStore.get().darkSheet)
       ctx.globalAlpha = LAYER_OPACITY[s.layer]
       ctx.setLineDash(dash ?? [])
-      const path = new Path2D(geometryPath(s, mmToPt(0.5)))
       if (s.kind === 'point' && s.text) continue
+      const path = new Path2D(drawnPath(s, mmToPt(0.5)))
       if (s.kind === 'point') {
         ctx.fillStyle = color
         ctx.fill(path)

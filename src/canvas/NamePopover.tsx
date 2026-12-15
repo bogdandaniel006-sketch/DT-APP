@@ -7,6 +7,7 @@ import { documentActions } from '../state/documentStore'
 import type { Shape, View } from '../types'
 import { newId } from '../utils/id'
 import { MAX_NAME_LENGTH, normalizePointName } from '../utils/pointNames'
+import { GreekPicker } from '../components/GreekPicker'
 
 /**
  * "Nombrar punto": a small field next to a point. Naming a detected PDF point
@@ -15,6 +16,7 @@ import { MAX_NAME_LENGTH, normalizePointName } from '../utils/pointNames'
  */
 export const NamePopover = ({ view }: { view: View }) => {
   const request = useStore(appStore, (s) => s.naming)
+  const dihedral = useStore(appStore, (s) => s.dihedral)
   const naming = request?.text ? null : request
   const [value, setValue] = useState('')
   const input = useRef<HTMLInputElement>(null)
@@ -72,6 +74,15 @@ export const NamePopover = ({ view }: { view: View }) => {
         spellCheck={false}
         className="h-7 w-16 rounded-md bg-black/[0.04] px-2 text-center text-[13px] font-semibold text-ink outline-none focus:bg-accent-soft focus:text-accent"
       />
+      {dihedral && (
+        <GreekPicker
+          side="bottom"
+          onPick={(ch) => {
+            setValue((v) => normalizePointName(v + ch))
+            input.current?.focus()
+          }}
+        />
+      )}
       <button
         type="submit"
         aria-label="Guardar"

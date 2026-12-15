@@ -29,8 +29,8 @@ const commit = (request: NamingRequest, written: string) => {
 
 /**
  * The text box: a see-through field right on the sheet, where the text will be, at the size
- * and colour it will have. Enter starts a new line; clicking elsewhere keeps what was written
- * and Esc leaves it as it was.
+ * and colour it will have. Enter puts the text down, Shift + Enter starts a new line; clicking
+ * elsewhere also keeps what was written, and Esc leaves it as it was.
  */
 export const TextEditor = ({ view }: { view: View }) => {
   const naming = useStore(appStore, (s) => s.naming)
@@ -86,6 +86,11 @@ export const TextEditor = ({ view }: { view: View }) => {
       onPointerDown={(e) => e.stopPropagation()}
       onKeyDown={(e) => {
         e.stopPropagation()
+        if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+          e.preventDefault()
+          appStore.set({ naming: null })
+          return
+        }
         if (e.key !== 'Escape') return
         abandoned.current = true
         appStore.set({ naming: null })

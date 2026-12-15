@@ -1,12 +1,12 @@
 import { DraftingCompass, Eraser, MousePointer2, MoveHorizontal, PaintRoller, PencilLine, RulerDimensionLine, Slash, Type } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { appStore, hideInstrument, setTool } from '../state/appStore'
+import { appStore, hideInstrument, setDihedral, setTool } from '../state/appStore'
 import { useStore } from '../state/createStore'
 import { shortcutLabel, shortcutStore, type ShortcutId } from '../state/shortcuts'
 import type { ToolId } from '../types'
 import { SantaHat } from './Christmas'
 import { LayerMenu } from './LayerMenu'
-import { ArcIcon, BisectorIcon, CartabonIcon, ConicIcon, EscuadraIcon, HatchIcon, ParallelIcon, PerpendicularIcon, PointIcon } from './ToolIcons'
+import { ArcIcon, BisectorIcon, DihedralIcon, GroundLineIcon, ReferralIcon, CartabonIcon, ConicIcon, EscuadraIcon, HatchIcon, ParallelIcon, PerpendicularIcon, PointIcon } from './ToolIcons'
 import { IconButton } from './ui/IconButton'
 
 interface ToolDef {
@@ -38,8 +38,16 @@ export const TOOLS: readonly ToolDef[] = [
   { id: 'eraser', label: 'Borrar', shortcut: 'Supr', icon: <Eraser size={18} /> },
 ]
 
+/** Tools of dihedral mode, shown first while it is on. */
+const DIHEDRAL_TOOLS: readonly ToolDef[] = [
+  { id: 'groundline', label: 'Línea de tierra', icon: <GroundLineIcon /> },
+  { id: 'referral', label: 'Línea de referencia: perpendicular a la línea de tierra', icon: <ReferralIcon /> },
+]
+
 export const Toolbar = () => {
   const tool = useStore(appStore, (s) => s.tool)
+  const dihedral = useStore(appStore, (s) => s.dihedral)
+  const shown = dihedral ? [...DIHEDRAL_TOOLS, ...TOOLS] : TOOLS
   const instruments = useStore(appStore, (s) => s.instruments)
   const keys = useStore(shortcutStore, (s) => s.keys)
 
@@ -57,7 +65,7 @@ export const Toolbar = () => {
     >
       <SantaHat className="absolute -right-5 -top-5 z-10 w-11 rotate-[24deg] max-sm:hidden short:hidden" />
       <div className="contents max-sm:no-scrollbar max-sm:flex max-sm:min-w-0 max-sm:flex-1 max-sm:gap-1 max-sm:overflow-x-auto">
-      {TOOLS.map((t) => {
+      {shown.map((t) => {
         // One button for both measuring modes; the bottom bar switches between them.
         const active = tool === t.id || (t.id === 'measure-distance' && tool === 'measure-angle')
         const instrumentOn = (t.id === 'escuadra' || t.id === 'cartabon') && instruments[t.id].visible
@@ -81,6 +89,17 @@ export const Toolbar = () => {
       {/* Relative: the layers reminder opens beside the whole bar, not over it. */}
       <div className="relative col-span-2 flex justify-center short:col-span-4 max-sm:shrink-0">
         <LayerMenu />
+      </div>
+      {/* Dihedral mode: its own tools, projections in pairs and Greek names for planes. */}
+      <div className="col-span-2 flex justify-center short:col-span-4 max-sm:shrink-0">
+        <IconButton
+          label={dihedral ? 'Modo diédrico activado · clic para volver al normal' : 'Modo diédrico'}
+          tooltipSide="right"
+          active={dihedral}
+          onClick={() => setDihedral(!dihedral)}
+        >
+          <DihedralIcon />
+        </IconButton>
       </div>
     </nav>
   )

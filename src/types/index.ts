@@ -92,6 +92,8 @@ export type Shape = Drawable & {
   size?: number
   /** A segment that is a dimension line: arrowheads and its figure (the name, or else the length). */
   dimension?: boolean
+  /** A segment that is a dihedral ground line (línea de tierra): drawn with its two marks under it. */
+  groundLine?: boolean
   /** Where the name was moved by hand (Ctrl + drag); placed automatically when absent. */
   nameSpot?: NameSpot
 }
@@ -137,6 +139,8 @@ export type ToolId =
   | 'hatch'
   | 'conic'
   | 'freehand'
+  | 'groundline'
+  | 'referral'
   | 'format'
   | 'eraser'
 

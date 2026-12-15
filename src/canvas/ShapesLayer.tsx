@@ -3,7 +3,7 @@ import { LINE_HEIGHT, textLines, textSize } from '../geometry/text'
 import { mmToPt } from '../geometry/units'
 import type { Geometry, GeometryShape, Vec } from '../types'
 import { ARROW_LENGTH, DIMENSION_SIZE, DIMENSION_WIDTH, dimensionFigure, dimensionParts } from './dimension'
-import { geometryPath } from './paths'
+import { drawnPath, geometryPath } from './paths'
 import { MIN_NAME_PX, NAME_SIZE, nameBaseline, nameReach } from './pointLabel'
 import { ACCENT, LAYER_OPACITY, pencilStroke, sheetColor } from './style'
 
@@ -128,7 +128,7 @@ export const ShapesLayer = memo(({ shapes, strokesNear, selection, editingId, sc
       return (
         <g key={s.id} opacity={opacity}>
           <path
-            d={geometryPath(s)}
+            d={drawnPath(s)}
             stroke={stroke}
             strokeWidth={Math.max(width, MIN_SCREEN_WIDTH / scale) * (selected ? 1.15 : 1)}
             strokeDasharray={dash?.join(' ')}
