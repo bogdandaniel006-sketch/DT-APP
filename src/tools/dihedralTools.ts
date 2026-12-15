@@ -176,7 +176,8 @@ export const setNotation = (notation: Notation) => {
     /* remembered until the page is closed */
   }
   appStore.set({ notation })
-  const named = documentStore.get().shapes.filter((s) => s.name && convertName(s.name, notation) !== s.name)
+  // Names only: a text's words (l'hora) and a dimension's figure are left as written.
+  const named = documentStore.get().shapes.filter((s) => s.name && !s.text && !s.dimension && convertName(s.name, notation) !== s.name)
   if (named.length) documentActions.update(named.map((s) => s.id), (s) => ({ ...s, name: convertName(s.name!, notation) }))
 }
 
@@ -268,7 +269,9 @@ export const renameShape = (id: string, next: string) => {
   documentActions.update([id], (x) => ({ ...x, name: next || undefined }))
   // The Greek letter alone names the plane, however it was typed (β, r₂β, β₁…): each projection keeps its own mark.
   const greek = next.match(/[α-ω]/)?.[0]
-  if (s.dihedralLine && greek) {
+  // Only a true pair: a pasted copy still points at the original line, whose traces it must not take.
+  const partnerShape = s.dihedralLine && shapes.find((x) => x.id === s.dihedralLine!.partner)
+  if (s.dihedralLine && greek && partnerShape?.dihedralLine?.partner === id) {
     const { partner, traces } = s.dihedralLine
     const base = greek
     const mark = (name?: string) => (name ? name.slice(baseName(name).length) : '')
@@ -316,7 +319,7 @@ export const createHiddenTool = (): Tool => {
     if (!stored || stored.kind !== 'segment') return
     const cut = add(stored.a, scale(sub(stored.b, stored.a), t))
     const first: Shape = { ...stored, b: cut }
-    const second: Shape = { ...stored, id: newId(), a: cut, name: undefined }
+    const second: Shape = { ...stored, id: newId(), a: cut, name: undefined, dihedralLine: undefined }
     done.add(second.id)
     documentActions.update([s.id], () => (clickedFirst ? toggle(first) : first))
     documentActions.add([clickedFirst ? second : toggle(second)])
