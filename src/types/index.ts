@@ -141,6 +141,7 @@ export type ToolId =
   | 'freehand'
   | 'groundline'
   | 'referral'
+  | 'hidden'
   | 'format'
   | 'eraser'
 

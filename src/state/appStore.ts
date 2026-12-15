@@ -50,6 +50,8 @@ export interface AppState {
   textSize: number
   /** Dihedral mode (sistema diédrico): ground line, projections in pairs, Greek plane names. */
   dihedral: boolean
+  /** How dihedral projections are named: A'' / A' (comillas) or A₂ / A₁ (números). */
+  notation: 'comillas' | 'numeros'
 }
 
 export interface NamingRequest {
@@ -69,6 +71,14 @@ const defaultInstrument = (size: number): InstrumentState => ({
 })
 
 const DIHEDRAL_KEY = 'lamina:diedrico'
+export const NOTATION_KEY = 'lamina:notacion'
+const readNotation = (): 'comillas' | 'numeros' => {
+  try {
+    return localStorage.getItem(NOTATION_KEY) === 'numeros' ? 'numeros' : 'comillas'
+  } catch {
+    return 'comillas'
+  }
+}
 const readDihedral = () => {
   try {
     return localStorage.getItem(DIHEDRAL_KEY) === 'si'
@@ -107,6 +117,7 @@ export const appStore = createStore<AppState>({
   naming: null,
   textSize: DEFAULT_TEXT_MM,
   dihedral: readDihedral(),
+  notation: readNotation(),
 })
 
 export const MIN_SCALE = 0.1
@@ -212,7 +223,7 @@ export const setDihedral = (on: boolean) => {
     /* remembered until the page is closed */
   }
   const { tool } = appStore.get()
-  appStore.set({ dihedral: on, ...(!on && (tool === 'groundline' || tool === 'referral') && { tool: 'line' as ToolId }) })
+  appStore.set({ dihedral: on, ...(!on && (tool === 'groundline' || tool === 'referral' || tool === 'hidden') && { tool: 'line' as ToolId }) })
 }
 
 export const setTool = (tool: ToolId) => {

@@ -1,3 +1,4 @@
+import { appStore } from '../state/appStore'
 import type { Shape, Vec } from '../types'
 import { mmToPt } from './units'
 import { add, dot, length, scale, sub } from './vec'
@@ -72,12 +73,23 @@ export const sideOf = (g: { a: Vec; b: Vec }, p: Vec, tolerance: number): 'above
   return Math.abs(off) <= tolerance ? 'on' : off < 0 ? 'above' : 'below'
 }
 
-/** A projection's name: A'' above the ground line, A' below it, A' = A'' on it. */
-export const projectionName = (base: string, side: 'above' | 'below' | 'on') =>
-  side === 'above' ? `${base}''` : side === 'below' ? `${base}'` : `${base}'=${base}''`
+/** How projections are marked: with primes (A'' above, A' below) or numbers (A₂ above, A₁ below). */
+export type Notation = 'comillas' | 'numeros'
 
-/** A name without its primes: A'' → A. */
-export const baseName = (name: string) => name.replace(/[=']+.*$/, '').replace(/'+$/, '')
+const marks = (notation: Notation) => (notation === 'numeros' ? { above: '₂', below: '₁' } : { above: "''", below: "'" })
+
+/** A projection's name: A'' (or A₂) above the ground line, A' (A₁) below it, A' = A'' on it. */
+export const projectionName = (base: string, side: 'above' | 'below' | 'on', notation: Notation = appStore.get().notation) => {
+  const m = marks(notation)
+  return side === 'above' ? base + m.above : side === 'below' ? base + m.below : `${base}${m.below}=${base}${m.above}`
+}
+
+/** A name without its marks: A'' → A, A₁ → A. */
+export const baseName = (name: string) => name.replace(/[=].*$/, '').replace(/['₁₂]+$/, '')
+
+/** A name rewritten in the other notation: A'' ↔ A₂, A' ↔ A₁ (also inside α₁, A'=A''). */
+export const convertName = (name: string, to: Notation) =>
+  to === 'numeros' ? name.replace(/''/g, '₂').replace(/'/g, '₁') : name.replace(/₂/g, "''").replace(/₁/g, "'")
 
 /** Greek letters for naming planes (α, β, γ…), and the marks that go with their traces. */
 export const GREEK = ['α', 'β', 'γ', 'δ', 'ε', 'ζ', 'η', 'θ', 'ι', 'κ', 'λ', 'μ', 'ν', 'ξ', 'π', 'ρ', 'σ', 'τ', 'υ', 'φ', 'χ', 'ψ', 'ω']

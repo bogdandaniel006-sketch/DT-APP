@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { screenToDesk } from '../geometry/coords'
+import { downward, isGroundLine, nearestGroundLine, type GroundLine } from '../geometry/dihedral'
 import { instrumentEdges } from '../geometry/instruments'
+import { ptToMm } from '../geometry/units'
 import { pageAt, pageOffset } from '../geometry/layout'
 import { distanceToGeometry, distanceToSegment, type Segment } from '../geometry/primitives'
 import { anchorOf, hitTest, translateGeometry } from '../geometry/shapes'
@@ -64,6 +66,7 @@ export const Workspace = ({ spaceDown }: { spaceDown: boolean }) => {
   const instruments = useStore(appStore, (s) => s.instruments)
   const snapMode = useStore(appStore, (s) => s.snapMode)
   const loupe = useStore(appStore, (s) => s.loupe)
+  const dihedral = useStore(appStore, (s) => s.dihedral)
   /** Text being rewritten: its box replaces it on the sheet meanwhile. */
   const editingText = useStore(appStore, (s) => (s.naming?.text ? s.naming.id : undefined))
   const measuresVisible = useStore(appStore, (s) => s.measuresVisible)
@@ -502,7 +505,21 @@ export const Workspace = ({ spaceDown }: { spaceDown: boolean }) => {
     instrumentTool && instruments[instrumentTool].visible
       ? instrumentHandles(instrumentTool, instruments[instrumentTool], api.px)
       : null
-  const overlays = tool.overlays(api)
+  const overlays = [...tool.overlays(api)]
+  // Dihedral mode: over a point, its height (cota) or depth (alejamiento) from the ground line.
+  if (dihedral && cursorAt && !panning) {
+    const at = screenToDesk(view, cursorAt)
+    const near = geometryShapes.find((s) => s.kind === 'point' && !s.text && Math.hypot(s.p.x - at.x, s.p.y - at.y) <= 7 / view.scale)
+    if (near && near.kind === 'point') {
+      const g = nearestGroundLine(geometryShapes.filter((s) => s.page === near.page && isGroundLine(s)) as GroundLine[], near.p)
+      if (g) {
+        const off = dot(sub(near.p, g.a), downward(g.a, g.b))
+        const mm = Math.abs(ptToMm(off)).toFixed(1).replace('.', ',').replace(/,0$/, '')
+        const text = Math.abs(off) < 0.5 ? 'En la línea de tierra · cota 0 · alejamiento 0' : off < 0 ? `Cota ${mm} mm` : `Alejamiento ${mm} mm`
+        overlays.push({ kind: 'label', at: near.p, text: (near.name ? near.name + ' · ' : '') + text, offset: { x: 12, y: -30 } })
+      }
+    }
+  }
   const snapNow = overlays.find((o) => o.kind === 'snap')
   const showLoupe = loupe && cursorAt && !panning && !spaceDown && PRECISION_TOOLS.has(toolId)
 

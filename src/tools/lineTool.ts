@@ -3,7 +3,11 @@ import { angle, distance } from '../geometry/primitives'
 import type { SnapResult } from '../geometry/snapping'
 import { mmToPt } from '../geometry/units'
 import { add, fromAngle, toRad } from '../geometry/vec'
+import { baseName, isGroundLine, nearestGroundLine, projectionName, sideOf, type GroundLine } from '../geometry/dihedral'
+import { appStore } from '../state/appStore'
+import { documentActions } from '../state/documentStore'
 import type { Vec } from '../types'
+import { addTraces } from './dihedralTools'
 import { segmentOverlays, snapOverlay } from './overlays'
 import type { Overlay, Tool, ToolApi, ToolPointer } from './types'
 
@@ -37,6 +41,42 @@ export const createLineTool = (): Tool => {
   let cursor: Vec | null = null
   let snap: SnapResult | null = null
   let dir: number | null = null
+  /** Dihedral mode: a projection of a line just drawn, waiting for the other one to give its traces. */
+  let pending: { id: string; a: Vec; b: Vec; side: 'above' | 'below'; ground: GroundLine } | null = null
+
+  /** Next free lower-case letter for a line: r, s, t… */
+  const nextLineName = (api: ToolApi, page: number) => {
+    const taken = new Set(api.shapes.filter((s) => s.page === page && s.kind === 'segment' && s.name).map((s) => baseName(s.name!)))
+    const letters = 'rstuvwmnpqabcdefghijkloxyz'
+    for (const l of letters) if (!taken.has(l)) return l
+    return 'r'
+  }
+
+  /** In dihedral mode, a line drawn above or below the ground line is one projection of a line. */
+  const pairUp = (id: string, a: Vec, b: Vec, api: ToolApi) => {
+    if (!appStore.get().dihedral) return
+    const page = api.pageAt(a)
+    const ground = nearestGroundLine(api.shapes.filter((s) => s.page === page && isGroundLine(s)) as GroundLine[], a)
+    if (!ground) return
+    const sa = sideOf(ground, a, api.px(2))
+    const sb = sideOf(ground, b, api.px(2))
+    const side = sa === 'on' ? sb : sa
+    if (side === 'on' || (sb !== 'on' && sb !== side)) return
+    if (!pending || pending.side === side || !api.shapes.some((s) => s.id === pending!.id)) {
+      pending = { id, a, b, side, ground }
+      return
+    }
+    const first = pending
+    pending = null
+    const base = nextLineName(api, page)
+    documentActions.beginGesture()
+    documentActions.update([first.id], (s) => ({ ...s, name: projectionName(base, first.side) }))
+    documentActions.update([id], (s) => ({ ...s, name: projectionName(base, side) }))
+    const upper = first.side === 'above' ? first : { a, b }
+    const lower = first.side === 'above' ? { a, b } : first
+    addTraces(api, ground, upper, lower, base)
+    documentActions.endGesture()
+  }
 
   const track = (e: ToolPointer, api: ToolApi) => {
     if (!start) {
@@ -54,7 +94,10 @@ export const createLineTool = (): Tool => {
   const finish = (api: ToolApi) => {
     if (!start || !cursor) return
     if (distance(start, cursor) < api.px(2)) api.create([{ kind: 'point', p: start }])
-    else api.create([{ kind: 'segment', a: start, b: cursor }])
+    else {
+      const [id] = api.create([{ kind: 'segment', a: start, b: cursor }])
+      if (id) pairUp(id, start, cursor, api)
+    }
     start = null
     downScreen = null
   }
@@ -90,7 +133,8 @@ export const createLineTool = (): Tool => {
       downScreen = null
     },
     cancel() {
-      const had = start !== null
+      const had = start !== null || pending !== null
+      if (start === null) pending = null
       start = null
       downScreen = null
       return had
@@ -105,6 +149,10 @@ export const createLineTool = (): Tool => {
       return out
     },
     hint() {
+      if (!start && pending) {
+        const other = projectionName('r', pending.side === 'above' ? 'below' : 'above')
+        return `Dibuja la otra proyección de la recta (${other}) al otro lado de la línea de tierra y saldrán sus trazas · Esc para no hacerlo`
+      }
       return start
         ? 'Clic para fijar el punto final · o escribe la longitud · Shift bloquea el ángulo'
         : 'Clic para fijar el punto inicial · dos clics en el mismo sitio crean un punto'

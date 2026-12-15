@@ -21,6 +21,7 @@ export const SHORTCUT_ACTIONS = [
   { id: 'format', label: 'Copiar formato', key: 'b' },
   { id: 'groundline', label: 'Línea de tierra (diédrico)', key: 'j' },
   { id: 'referral', label: 'Línea de referencia (diédrico)', key: 'u' },
+  { id: 'hidden', label: 'Vista / oculta (diédrico)', key: 'k' },
   { id: 'flip', label: 'Voltear la escuadra o el cartabón', key: 'f' },
   { id: 'loupe', label: 'Lupa de precisión', key: 'z' },
   { id: 'layer-construccion', label: 'Capa Construcción', key: '1' },

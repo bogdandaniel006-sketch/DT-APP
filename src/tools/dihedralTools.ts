@@ -1,12 +1,14 @@
-import { downward, groundTicks, isGroundLine, nearestGroundLine, type GroundLine } from '../geometry/dihedral'
+import { baseName, convertName, downward, groundTicks, isGroundLine, nearestGroundLine, projectionName, type GroundLine, type Notation } from '../geometry/dihedral'
+import { lineLineIntersection } from '../geometry/intersections'
+import { outlineOf } from '../geometry/shapes'
 import { distance, segment } from '../geometry/primitives'
 import type { SnapResult } from '../geometry/snapping'
 import { mmToPt } from '../geometry/units'
-import { add, scale } from '../geometry/vec'
+import { add, scale, sub } from '../geometry/vec'
 import { LAYER_PENCIL } from '../canvas/style'
-import { appStore } from '../state/appStore'
-import { documentActions } from '../state/documentStore'
-import type { Vec } from '../types'
+import { appStore, NOTATION_KEY } from '../state/appStore'
+import { documentActions, documentStore } from '../state/documentStore'
+import type { Shape, Vec } from '../types'
 import { segmentOverlays, snapOverlay } from './overlays'
 import type { Overlay, Tool, ToolApi } from './types'
 
@@ -157,6 +159,101 @@ export const createReferralTool = (): Tool => {
     },
     hint() {
       return 'Línea de referencia: clic en un punto para trazar la perpendicular a la línea de tierra por él, de lado a lado de la hoja'
+    },
+  }
+}
+
+/**
+ * Switches how projections are named, A'' / A' or A₂ / A₁, and rewrites every name already on
+ * the desk to match (in one undo step). Remembered on this browser.
+ */
+export const setNotation = (notation: Notation) => {
+  if (appStore.get().notation === notation) return
+  try {
+    localStorage.setItem(NOTATION_KEY, notation)
+  } catch {
+    /* remembered until the page is closed */
+  }
+  appStore.set({ notation })
+  const named = documentStore.get().shapes.filter((s) => s.name && convertName(s.name, notation) !== s.name)
+  if (named.length) documentActions.update(named.map((s) => s.id), (s) => ({ ...s, name: convertName(s.name!, notation) }))
+}
+
+/** A point on the infinite line a b where the line through p with direction d meets it. */
+const meet = (a: Vec, b: Vec, p: Vec, d: Vec) => lineLineIntersection(a, b, p, add(p, d))?.p ?? null
+
+/**
+ * The traces of a line from its two projections: H where r'' meets the ground line, carried
+ * down to r'; V where r' meets it, carried up to r''. Each pair is named and joined by a thin
+ * reference line. Traces off the sheet, or of a line parallel to the ground line, are left out.
+ */
+export const addTraces = (api: ToolApi, ground: GroundLine, upper: { a: Vec; b: Vec }, lower: { a: Vec; b: Vec }, line: string) => {
+  const n = downward(ground.a, ground.b)
+  const page = api.pageAt(upper.a)
+  const r = appStore.get().pageRects[page]
+  const inside = (p: Vec | null): p is Vec => !!p && !!r && p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h
+  const taken = new Set(api.shapes.filter((s) => s.page === page && s.name).map((s) => baseName(s.name!)))
+  const free = (letter: string) => (taken.has(letter) ? `${letter}${line}` : letter)
+  const pairs: { base: string; onLt: Vec | null; other: Vec | null; otherSide: 'above' | 'below' }[] = []
+  const h2 = meet(ground.a, ground.b, upper.a, sub(upper.b, upper.a))
+  pairs.push({ base: free('H'), onLt: h2, other: h2 && meet(lower.a, lower.b, h2, n), otherSide: 'below' })
+  const v1 = meet(ground.a, ground.b, lower.a, sub(lower.b, lower.a))
+  pairs.push({ base: free('V'), onLt: v1, other: v1 && meet(upper.a, upper.b, v1, n), otherSide: 'above' })
+  for (const t of pairs) {
+    if (!inside(t.onLt) || !inside(t.other)) continue
+    const ltSide = t.otherSide === 'below' ? 'above' : 'below'
+    api.create([
+      { kind: 'point', p: t.onLt, name: projectionName(t.base, ltSide) },
+      { kind: 'point', p: t.other, name: projectionName(t.base, t.otherSide) },
+    ])
+    if (distance(t.onLt, t.other) > api.px(1)) {
+      const ids = api.create([segment(t.onLt, t.other)])
+      documentActions.update(ids, (s) => ({ ...s, layer: 'construccion', pencil: { ...LAYER_PENCIL.construccion } }))
+    }
+  }
+}
+
+/**
+ * Vista / oculta: a click on a stroke switches it between seen (continuous) and hidden (dashed).
+ * Dragging across several switches each of them once.
+ */
+export const createHiddenTool = (): Tool => {
+  let hover: Shape | null = null
+  let dragging = false
+  let done = new Set<string>()
+
+  const flip = (s: Shape | null) => {
+    if (!s || done.has(s.id) || s.groundLine) return
+    done.add(s.id)
+    documentActions.update([s.id], (t) => ({ ...t, pencil: { ...t.pencil, dashed: !t.pencil.dashed, dashDot: false } }))
+  }
+
+  return {
+    down(e, api) {
+      dragging = true
+      done = new Set()
+      documentActions.beginGesture()
+      flip(api.hit(e.world, (s) => s.kind !== 'point'))
+    },
+    move(e, api) {
+      hover = api.hit(e.world, (s) => s.kind !== 'point')
+      if (dragging) flip(hover)
+    },
+    up() {
+      if (dragging) documentActions.endGesture()
+      dragging = false
+    },
+    cancel() {
+      if (dragging) documentActions.endGesture()
+      dragging = false
+      hover = null
+      return false
+    },
+    overlays() {
+      return hover ? outlineOf(hover).map((geom) => ({ kind: 'highlight' as const, geom })) : []
+    },
+    hint() {
+      return 'Vista / oculta: clic en un trazo para pasarlo de continuo (visto) a discontinuo (oculto) y al revés · arrastra para cambiar varios'
     },
   }
 }

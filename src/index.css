@@ -409,3 +409,14 @@ button.cane-box.\!h-14 {
     transition-duration: 1ms !important;
   }
 }
+
+/* Dihedral mode: the tool bar framed in teal, so it is plain which mode is on. */
+.dihedral-frame {
+  box-shadow: 0 0 0 2px #0d9488, var(--shadow-float);
+  background: color-mix(in srgb, #0d9488 7%, var(--color-white));
+}
+.dihedral-on,
+.dihedral-thumb {
+  background: #0d9488;
+  color: white;
+}

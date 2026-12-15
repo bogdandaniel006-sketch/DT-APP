@@ -1,4 +1,4 @@
-import { DraftingCompass, Eraser, MousePointer2, MoveHorizontal, PaintRoller, PencilLine, RulerDimensionLine, Slash, Type } from 'lucide-react'
+import { DraftingCompass, EyeOff, Eraser, MousePointer2, MoveHorizontal, PaintRoller, PencilLine, RulerDimensionLine, Slash, Type } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { appStore, hideInstrument, setDihedral, setTool } from '../state/appStore'
 import { useStore } from '../state/createStore'
@@ -6,7 +6,8 @@ import { shortcutLabel, shortcutStore, type ShortcutId } from '../state/shortcut
 import type { ToolId } from '../types'
 import { SantaHat } from './Christmas'
 import { LayerMenu } from './LayerMenu'
-import { ArcIcon, BisectorIcon, DihedralIcon, GroundLineIcon, ReferralIcon, CartabonIcon, ConicIcon, EscuadraIcon, HatchIcon, ParallelIcon, PerpendicularIcon, PointIcon } from './ToolIcons'
+import { setNotation } from '../tools/dihedralTools'
+import { ArcIcon, BisectorIcon, GroundLineIcon, ReferralIcon, CartabonIcon, ConicIcon, EscuadraIcon, HatchIcon, ParallelIcon, PerpendicularIcon, PointIcon } from './ToolIcons'
 import { IconButton } from './ui/IconButton'
 
 interface ToolDef {
@@ -42,11 +43,13 @@ export const TOOLS: readonly ToolDef[] = [
 const DIHEDRAL_TOOLS: readonly ToolDef[] = [
   { id: 'groundline', label: 'Línea de tierra', icon: <GroundLineIcon /> },
   { id: 'referral', label: 'Línea de referencia: perpendicular a la línea de tierra', icon: <ReferralIcon /> },
+  { id: 'hidden', label: 'Vista / oculta: clic en un trazo para hacerlo discontinuo o continuo', icon: <EyeOff size={18} /> },
 ]
 
 export const Toolbar = () => {
   const tool = useStore(appStore, (s) => s.tool)
   const dihedral = useStore(appStore, (s) => s.dihedral)
+  const notation = useStore(appStore, (s) => s.notation)
   const shown = dihedral ? [...DIHEDRAL_TOOLS, ...TOOLS] : TOOLS
   const instruments = useStore(appStore, (s) => s.instruments)
   const keys = useStore(shortcutStore, (s) => s.keys)
@@ -58,10 +61,11 @@ export const Toolbar = () => {
   }
 
   return (
+    // A phone held upright: the bar is one row along the bottom that slides sideways. Held sideways: four columns.
+    <div className="absolute left-4 top-4 z-20 flex flex-col items-start gap-2 short:left-2 short:top-2 max-sm:inset-x-2 max-sm:bottom-2 max-sm:top-auto max-sm:z-30 max-sm:flex-col-reverse max-sm:items-stretch">
     <nav
       aria-label="Herramientas"
-      // A phone held upright: one row along the bottom that slides sideways. Held sideways: four columns.
-      className="float xmas-frame absolute left-4 top-4 z-20 grid grid-cols-2 gap-1 rounded-2xl p-1.5 short:left-2 short:top-2 short:grid-cols-4 max-sm:inset-x-2 max-sm:bottom-2 max-sm:top-auto max-sm:z-30 max-sm:flex max-sm:items-center"
+      className={`float xmas-frame relative grid grid-cols-2 gap-1 rounded-2xl p-1.5 short:grid-cols-4 max-sm:flex max-sm:items-center ${dihedral ? 'dihedral-frame' : ''}`}
     >
       <SantaHat className="absolute -right-5 -top-5 z-10 w-11 rotate-[24deg] max-sm:hidden short:hidden" />
       <div className="contents max-sm:no-scrollbar max-sm:flex max-sm:min-w-0 max-sm:flex-1 max-sm:gap-1 max-sm:overflow-x-auto">
@@ -90,17 +94,40 @@ export const Toolbar = () => {
       <div className="relative col-span-2 flex justify-center short:col-span-4 max-sm:shrink-0">
         <LayerMenu />
       </div>
-      {/* Dihedral mode: its own tools, projections in pairs and Greek names for planes. */}
-      <div className="col-span-2 flex justify-center short:col-span-4 max-sm:shrink-0">
-        <IconButton
-          label={dihedral ? 'Modo diédrico activado · clic para volver al normal' : 'Modo diédrico'}
-          tooltipSide="right"
-          active={dihedral}
-          onClick={() => setDihedral(!dihedral)}
-        >
-          <DihedralIcon />
-        </IconButton>
-      </div>
     </nav>
+    {/* Dihedral mode, outside the bar: its own tools, projections in pairs, Greek names for planes. */}
+    <div className="flex flex-col items-stretch gap-1.5 max-sm:flex-row max-sm:items-center">
+      <button
+        type="button"
+        onClick={() => setDihedral(!dihedral)}
+        title={dihedral ? 'Clic para volver al modo normal' : 'Herramientas y nombres del sistema diédrico'}
+        className={`float rounded-xl px-3 py-1.5 text-[12.5px] font-semibold transition-colors ${dihedral ? 'dihedral-on' : 'text-ink hover:bg-accent-soft'}`}
+      >
+        {dihedral ? 'Modo diédrico ✓' : 'Modo diédrico'}
+      </button>
+      {dihedral && (
+        <div role="radiogroup" aria-label="Nombres de las proyecciones" className="float relative grid grid-cols-2 rounded-xl p-1 text-[12.5px] font-semibold">
+          <span
+            aria-hidden
+            className="dihedral-thumb absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-lg transition-transform duration-200"
+            style={{ transform: notation === 'numeros' ? 'translateX(100%)' : 'none' }}
+          />
+          {(['comillas', 'numeros'] as const).map((n) => (
+            <button
+              key={n}
+              type="button"
+              role="radio"
+              aria-checked={notation === n}
+              title={n === 'comillas' ? "Comillas: A'' arriba, A' abajo" : 'Números: A₂ arriba, A₁ abajo'}
+              onClick={() => setNotation(n)}
+              className={`relative z-10 rounded-lg px-2 py-1 transition-colors ${notation === n ? 'text-white' : 'text-ink/70'}`}
+            >
+              {n === 'comillas' ? "A'' A'" : 'A₂ A₁'}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+    </div>
   )
 }

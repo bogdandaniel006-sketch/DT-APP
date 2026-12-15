@@ -13,7 +13,7 @@ import { createConicTool } from './conicTool'
 import { createHatchTool } from './hatchTool'
 import { createFreehandTool } from './freehandTool'
 import { createFormatTool } from './formatTool'
-import { createGroundLineTool, createReferralTool } from './dihedralTools'
+import { createGroundLineTool, createHiddenTool, createReferralTool } from './dihedralTools'
 import type { Tool } from './types'
 
 export const createTools = (): Record<ToolId, Tool> => ({
@@ -37,6 +37,7 @@ export const createTools = (): Record<ToolId, Tool> => ({
   format: createFormatTool(),
   groundline: createGroundLineTool(),
   referral: createReferralTool(),
+  hidden: createHiddenTool(),
   eraser: createEraserTool(),
 })
 

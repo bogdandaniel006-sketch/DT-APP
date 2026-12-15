@@ -135,7 +135,7 @@ export const createPointTool = (): Tool => {
     hint() {
       if (pending) return `Clic para poner la otra proyección de ${pending.base} sobre su línea de referencia · Esc para no ponerla`
       return appStore.get().dihedral
-        ? "Clic para poner una proyección: A'' sobre la línea de tierra, A' debajo · clic sobre un punto para renombrarlo"
+        ? `Clic para poner una proyección: ${projectionName('A', 'above')} sobre la línea de tierra, ${projectionName('A', 'below')} debajo · clic sobre un punto para renombrarlo`
         : 'Clic para crear un punto con nombre · clic sobre un punto para renombrarlo'
     },
   }
