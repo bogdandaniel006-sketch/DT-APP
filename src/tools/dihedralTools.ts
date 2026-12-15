@@ -4,11 +4,12 @@ import { outlineOf } from '../geometry/shapes'
 import { distance, segment } from '../geometry/primitives'
 import type { SnapResult } from '../geometry/snapping'
 import { mmToPt } from '../geometry/units'
-import { add, scale, sub } from '../geometry/vec'
+import { add, dot, scale, sub } from '../geometry/vec'
 import { LAYER_PENCIL } from '../canvas/style'
 import { appStore, NOTATION_KEY } from '../state/appStore'
 import { documentActions, documentStore } from '../state/documentStore'
 import type { Shape, Vec } from '../types'
+import { newId } from '../utils/id'
 import { segmentOverlays, snapOverlay } from './overlays'
 import type { Overlay, Tool, ToolApi } from './types'
 
@@ -215,17 +216,45 @@ export const addTraces = (api: ToolApi, ground: GroundLine, upper: { a: Vec; b: 
 
 /**
  * Vista / oculta: a click on a stroke switches it between seen (continuous) and hidden (dashed).
- * Dragging across several switches each of them once.
+ * Dragging across several switches each of them once. A line that crosses the ground line is
+ * first cut there, so only the part clicked, above or below it, changes.
  */
 export const createHiddenTool = (): Tool => {
   let hover: Shape | null = null
   let dragging = false
   let done = new Set<string>()
 
-  const flip = (s: Shape | null) => {
+  const toggle = (t: Shape): Shape => ({ ...t, pencil: { ...t.pencil, dashed: !t.pencil.dashed, dashDot: false } })
+
+  /** Where along s (0…1) it crosses a ground line of its sheet, if it does, away from its ends. */
+  const crossing = (s: Shape, api: ToolApi) => {
+    if (s.kind !== 'segment') return null
+    for (const g of groundLines(api)) {
+      if (g.page !== s.page) continue
+      const hit = lineLineIntersection(s.a, s.b, g.a, g.b)
+      if (hit && hit.t > 0.001 && hit.t < 0.999) return hit.t
+    }
+    return null
+  }
+
+  const flip = (s: Shape | null, at: Vec, api: ToolApi) => {
     if (!s || done.has(s.id) || s.groundLine) return
     done.add(s.id)
-    documentActions.update([s.id], (t) => ({ ...t, pencil: { ...t.pencil, dashed: !t.pencil.dashed, dashDot: false } }))
+    const t = s.kind === 'segment' ? crossing(s, api) : null
+    if (t === null || s.kind !== 'segment') {
+      documentActions.update([s.id], toggle)
+      return
+    }
+    // Cut at the ground line; the part on the side clicked changes, the other stays as it was.
+    const clickedFirst = dot(sub(at, s.a), sub(s.b, s.a)) / dot(sub(s.b, s.a), sub(s.b, s.a)) < t
+    const stored = documentStore.get().shapes.find((x) => x.id === s.id)
+    if (!stored || stored.kind !== 'segment') return
+    const cut = add(stored.a, scale(sub(stored.b, stored.a), t))
+    const first: Shape = { ...stored, b: cut }
+    const second: Shape = { ...stored, id: newId(), a: cut, name: undefined }
+    done.add(second.id)
+    documentActions.update([s.id], () => (clickedFirst ? toggle(first) : first))
+    documentActions.add([clickedFirst ? second : toggle(second)])
   }
 
   return {
@@ -233,11 +262,11 @@ export const createHiddenTool = (): Tool => {
       dragging = true
       done = new Set()
       documentActions.beginGesture()
-      flip(api.hit(e.world, (s) => s.kind !== 'point'))
+      flip(api.hit(e.world, (s) => s.kind !== 'point'), e.world, api)
     },
     move(e, api) {
       hover = api.hit(e.world, (s) => s.kind !== 'point')
-      if (dragging) flip(hover)
+      if (dragging) flip(hover, e.world, api)
     },
     up() {
       if (dragging) documentActions.endGesture()

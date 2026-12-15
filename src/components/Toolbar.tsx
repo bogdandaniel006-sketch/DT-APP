@@ -62,7 +62,7 @@ export const Toolbar = () => {
 
   return (
     // A phone held upright: the bar is one row along the bottom that slides sideways. Held sideways: four columns.
-    <div className="absolute left-4 top-4 z-20 flex flex-col items-start gap-2 short:left-2 short:top-2 max-sm:inset-x-2 max-sm:bottom-2 max-sm:top-auto max-sm:z-30 max-sm:flex-col-reverse max-sm:items-stretch">
+    <div className="absolute left-4 top-4 z-20 flex flex-col items-stretch gap-2 short:left-2 short:top-2 max-sm:inset-x-2 max-sm:bottom-2 max-sm:top-auto max-sm:z-30 max-sm:flex-col-reverse max-sm:items-stretch">
     <nav
       aria-label="Herramientas"
       className={`float xmas-frame relative grid grid-cols-2 gap-1 rounded-2xl p-1.5 short:grid-cols-4 max-sm:flex max-sm:items-center ${dihedral ? 'dihedral-frame' : ''}`}
@@ -101,12 +101,12 @@ export const Toolbar = () => {
         type="button"
         onClick={() => setDihedral(!dihedral)}
         title={dihedral ? 'Clic para volver al modo normal' : 'Herramientas y nombres del sistema diédrico'}
-        className={`float rounded-xl px-3 py-1.5 text-[12.5px] font-semibold transition-colors ${dihedral ? 'dihedral-on' : 'text-ink hover:bg-accent-soft'}`}
+        className={`float whitespace-nowrap rounded-xl px-1 py-1.5 text-[11px] font-semibold transition-colors ${dihedral ? 'dihedral-on' : 'text-ink hover:bg-accent-soft'}`}
       >
-        {dihedral ? 'Modo diédrico ✓' : 'Modo diédrico'}
+        Modo diédrico
       </button>
       {dihedral && (
-        <div role="radiogroup" aria-label="Nombres de las proyecciones" className="float relative grid grid-cols-2 rounded-xl p-1 text-[12.5px] font-semibold">
+        <div role="radiogroup" aria-label="Nombres de las proyecciones" className="float relative grid grid-cols-2 rounded-xl p-1 text-[11px] font-semibold">
           <span
             aria-hidden
             className="dihedral-thumb absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-lg transition-transform duration-200"
@@ -120,7 +120,7 @@ export const Toolbar = () => {
               aria-checked={notation === n}
               title={n === 'comillas' ? "Comillas: A'' arriba, A' abajo" : 'Números: A₂ arriba, A₁ abajo'}
               onClick={() => setNotation(n)}
-              className={`relative z-10 rounded-lg px-2 py-1 transition-colors ${notation === n ? 'text-white' : 'text-ink/70'}`}
+              className={`relative z-10 whitespace-nowrap rounded-lg px-0.5 py-1 transition-colors ${notation === n ? 'text-white' : 'text-ink/70'}`}
             >
               {n === 'comillas' ? "A'' A'" : 'A₂ A₁'}
             </button>
