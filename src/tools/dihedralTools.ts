@@ -266,13 +266,14 @@ export const renameShape = (id: string, next: string) => {
   if (!s) return
   documentActions.beginGesture()
   documentActions.update([id], (x) => ({ ...x, name: next || undefined }))
-  if (s.dihedralLine && /[α-ω]/.test(next)) {
+  // The Greek letter alone names the plane, however it was typed (β, r₂β, β₁…): each projection keeps its own mark.
+  const greek = next.match(/[α-ω]/)?.[0]
+  if (s.dihedralLine && greek) {
     const { partner, traces } = s.dihedralLine
-    const base = baseName(next)
+    const base = greek
     const mark = (name?: string) => (name ? name.slice(baseName(name).length) : '')
-    const own = next === base ? base + mark(s.name) : next
     documentActions.remove(traces)
-    documentActions.update([id], (x) => ({ ...x, name: own, dihedralLine: undefined }))
+    documentActions.update([id], (x) => ({ ...x, name: base + mark(s.name), dihedralLine: undefined }))
     documentActions.update([partner], (x) => ({ ...x, name: base + mark(x.name), dihedralLine: undefined }))
   }
   documentActions.endGesture()
