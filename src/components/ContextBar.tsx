@@ -21,7 +21,7 @@ import { conicStore } from '../tools/conicTool'
 import { MenuItem, Popover } from './ui/Popover'
 import { Segmented } from './ui/Segmented'
 import { ExactEntry } from './ExactEntry'
-import { placeAutomaticGroundLine } from '../tools/dihedralTools'
+import { placeAutomaticGroundLine, renameShape } from '../tools/dihedralTools'
 import { GroundLineIcon } from './ToolIcons'
 import { GreekPicker } from './GreekPicker'
 import { Tooltip } from './ui/Tooltip'
@@ -239,7 +239,7 @@ const NameField = ({ id, name, writing, label = 'Nombre', placeholder }: { id: s
   const commit = () => {
     const next = writing ? value.trim().slice(0, MAX_TEXT_LENGTH) : normalizePointName(value)
     if (next === name || (writing && !next)) return setValue(name)
-    documentActions.update([id], (s) => ({ ...s, name: next || undefined }))
+    renameShape(id, next)
   }
   // A name says what it is inside its empty box; a text and a dimension figure keep their heading.
   const heading = writing || label !== 'Nombre'
@@ -272,7 +272,7 @@ const NameField = ({ id, name, writing, label = 'Nombre', placeholder }: { id: s
           onPick={(ch) => {
             const next = normalizePointName(value + ch)
             setValue(next)
-            if (next !== name) documentActions.update([id], (s) => ({ ...s, name: next || undefined }))
+            if (next !== name) renameShape(id, next)
           }}
         />
       )}

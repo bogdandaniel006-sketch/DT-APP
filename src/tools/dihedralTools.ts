@@ -183,35 +183,99 @@ export const setNotation = (notation: Notation) => {
 /** A point on the infinite line a b where the line through p with direction d meets it. */
 const meet = (a: Vec, b: Vec, p: Vec, d: Vec) => lineLineIntersection(a, b, p, add(p, d))?.p ?? null
 
+/** Within this distance (desk units) two points are the same one, and take one name. */
+const SAME_POINT = mmToPt(0.5)
+const THIN = { ...LAYER_PENCIL.construccion }
+const THIN_DASHED = { ...LAYER_PENCIL.construccion, dashed: true }
+
 /**
- * The traces of a line from its two projections: H where r'' meets the ground line, carried
- * down to r'; V where r' meets it, carried up to r''. Each pair is named and joined by a thin
- * reference line. Traces off the sheet, or of a line parallel to the ground line, are left out.
+ * The traces of a line from its two projections. H: r'' is carried to the ground line, then
+ * down its reference line to r', where H' is named. V: r' to the ground line, then up to r'',
+ * where V'' is named. A projection that does not reach is lengthened with a dashed line, so the
+ * construction can be read. Points that fall together take one name: H'≡V''.
+ * Traces off the sheet, or of a line parallel to the ground line, are left out.
+ * Returns the ids of everything it drew.
  */
-export const addTraces = (api: ToolApi, ground: GroundLine, upper: { a: Vec; b: Vec }, lower: { a: Vec; b: Vec }, line: string) => {
+export const addTraces = (api: ToolApi, ground: GroundLine, upper: { a: Vec; b: Vec }, lower: { a: Vec; b: Vec }, line: string): string[] => {
   const n = downward(ground.a, ground.b)
   const page = api.pageAt(upper.a)
   const r = appStore.get().pageRects[page]
   const inside = (p: Vec | null): p is Vec => !!p && !!r && p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h
   const taken = new Set(api.shapes.filter((s) => s.page === page && s.name).map((s) => baseName(s.name!)))
   const free = (letter: string) => (taken.has(letter) ? `${letter}${line}` : letter)
-  const pairs: { base: string; onLt: Vec | null; other: Vec | null; otherSide: 'above' | 'below' }[] = []
-  const h2 = meet(ground.a, ground.b, upper.a, sub(upper.b, upper.a))
-  pairs.push({ base: free('H'), onLt: h2, other: h2 && meet(lower.a, lower.b, h2, n), otherSide: 'below' })
-  const v1 = meet(ground.a, ground.b, lower.a, sub(lower.b, lower.a))
-  pairs.push({ base: free('V'), onLt: v1, other: v1 && meet(upper.a, upper.b, v1, n), otherSide: 'above' })
-  for (const t of pairs) {
-    if (!inside(t.onLt) || !inside(t.other)) continue
-    const ltSide = t.otherSide === 'below' ? 'above' : 'below'
-    api.create([
-      { kind: 'point', p: t.onLt, name: projectionName(t.base, ltSide) },
-      { kind: 'point', p: t.other, name: projectionName(t.base, t.otherSide) },
-    ])
-    if (distance(t.onLt, t.other) > api.px(1)) {
-      const ids = api.create([segment(t.onLt, t.other)])
-      documentActions.update(ids, (s) => ({ ...s, layer: 'construccion', pencil: { ...LAYER_PENCIL.construccion } }))
-    }
+  const made: string[] = []
+  const named: { id: string; p: Vec; name: string }[] = api.shapes
+    .filter((s) => s.page === page && s.kind === 'point' && !s.text && s.name)
+    .map((s) => ({ id: s.id, p: (s as { p: Vec }).p, name: s.name! }))
+  const thin = (a: Vec, b: Vec, pencil: typeof THIN) => {
+    if (distance(a, b) <= SAME_POINT) return
+    const ids = api.create([segment(a, b)])
+    documentActions.update(ids, (s) => ({ ...s, layer: 'construccion', pencil: { ...pencil } }))
+    made.push(...ids)
   }
+  /** The projection seg lengthened, dashed, from its nearer end to p when it does not reach it. */
+  const reach = (seg: { a: Vec; b: Vec }, p: Vec) => {
+    const d = sub(seg.b, seg.a)
+    const t = dot(sub(p, seg.a), d) / dot(d, d)
+    if (t < 0) thin(seg.a, p, THIN_DASHED)
+    else if (t > 1) thin(seg.b, p, THIN_DASHED)
+  }
+  /** A named point, or the name added to the point already there: A≡B. */
+  const namedPoint = (p: Vec, name: string) => {
+    const there = named.find((q) => distance(q.p, p) <= SAME_POINT)
+    if (there) {
+      there.name = `${there.name}≡${name}`
+      documentActions.update([there.id], (s) => ({ ...s, name: there.name }))
+      return
+    }
+    const ids = api.create([{ kind: 'point', p, name }])
+    made.push(...ids)
+    if (ids[0]) named.push({ id: ids[0], p, name })
+  }
+  const traces = [
+    // H: r'' meets the ground line; down to r'.
+    { from: upper, to: lower, base: free('H'), side: 'below' as const },
+    // V: r' meets the ground line; up to r''.
+    { from: lower, to: upper, base: free('V'), side: 'above' as const },
+  ]
+  const onGround: Vec[] = []
+  for (const t of traces) {
+    const atLt = meet(ground.a, ground.b, t.from.a, sub(t.from.b, t.from.a))
+    const trace = atLt && meet(t.to.a, t.to.b, atLt, n)
+    if (!inside(atLt) || !inside(trace)) continue
+    reach(t.from, atLt)
+    thin(atLt, trace, THIN)
+    reach(t.to, trace)
+    // The point on the ground line is plain to see: a dot, no name.
+    if (distance(atLt, trace) > SAME_POINT && !onGround.some((q) => distance(q, atLt) <= SAME_POINT)) {
+      made.push(...api.create([{ kind: 'point', p: atLt, name: '' }]))
+      onGround.push(atLt)
+    }
+    namedPoint(trace, projectionName(t.base, t.side))
+  }
+  return made
+}
+
+/**
+ * Renames a shape. In dihedral mode, a line named with a Greek letter becomes a plane: its two
+ * projections are its traces (α'', α'), lose the line's name and the traces drawn for it.
+ */
+export const renameShape = (id: string, next: string) => {
+  const shapes = documentStore.get().shapes
+  const s = shapes.find((x) => x.id === id)
+  if (!s) return
+  documentActions.beginGesture()
+  documentActions.update([id], (x) => ({ ...x, name: next || undefined }))
+  if (s.dihedralLine && /[α-ω]/.test(next)) {
+    const { partner, traces } = s.dihedralLine
+    const base = baseName(next)
+    const mark = (name?: string) => (name ? name.slice(baseName(name).length) : '')
+    const own = next === base ? base + mark(s.name) : next
+    documentActions.remove(traces)
+    documentActions.update([id], (x) => ({ ...x, name: own, dihedralLine: undefined }))
+    documentActions.update([partner], (x) => ({ ...x, name: base + mark(x.name), dihedralLine: undefined }))
+  }
+  documentActions.endGesture()
 }
 
 /**

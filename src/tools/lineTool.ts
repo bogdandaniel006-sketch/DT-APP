@@ -74,7 +74,9 @@ export const createLineTool = (): Tool => {
     documentActions.update([id], (s) => ({ ...s, name: projectionName(base, side) }))
     const upper = first.side === 'above' ? first : { a, b }
     const lower = first.side === 'above' ? { a, b } : first
-    addTraces(api, ground, upper, lower, base)
+    const traces = addTraces(api, ground, upper, lower, base)
+    documentActions.update([first.id], (s) => ({ ...s, dihedralLine: { partner: id, traces } }))
+    documentActions.update([id], (s) => ({ ...s, dihedralLine: { partner: first.id, traces } }))
     documentActions.endGesture()
   }
 

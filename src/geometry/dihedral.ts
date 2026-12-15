@@ -85,7 +85,7 @@ export const projectionName = (base: string, side: 'above' | 'below' | 'on', not
 }
 
 /** A name without its marks: A'' → A, A₁ → A. */
-export const baseName = (name: string) => name.replace(/[=].*$/, '').replace(/['₁₂]+$/, '')
+export const baseName = (name: string) => name.replace(/[=≡].*$/, '').replace(/['₁₂]+$/, '')
 
 /** A name rewritten in the other notation: A'' ↔ A₂, A' ↔ A₁ (also inside α₁, A'=A''). */
 export const convertName = (name: string, to: Notation) =>
