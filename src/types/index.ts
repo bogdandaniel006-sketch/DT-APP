@@ -93,7 +93,7 @@ export type Shape = Drawable & {
   /** A segment that is a dimension line: arrowheads and its figure (the name, or else the length). */
   dimension?: boolean
   /** Dihedral mode: a projection of a line, with its other projection and the traces drawn for it. */
-  dihedralLine?: { partner: string; traces: string[] }
+  dihedralLine?: { partner: string; traces: string[]; merged?: { id: string; added: string }[] }
   /** A segment that is a dihedral ground line (línea de tierra): drawn with its two marks under it. */
   groundLine?: boolean
   /** Where the name was moved by hand (Ctrl + drag); placed automatically when absent. */

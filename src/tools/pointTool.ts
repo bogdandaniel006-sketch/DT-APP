@@ -132,6 +132,9 @@ export const createPointTool = (): Tool => {
       }
       return [...out, ...snapOverlay(snap)]
     },
+    warning() {
+      return pending ? `¡Ojo! Si no quieres la otra proyección de ${pending.base}, pulsa Esc antes de seguir` : null
+    },
     hint() {
       if (pending) return `Clic para poner la otra proyección de ${pending.base} sobre su línea de referencia · Esc para no ponerla`
       return appStore.get().dihedral

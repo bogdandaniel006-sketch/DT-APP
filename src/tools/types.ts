@@ -88,5 +88,7 @@ export interface Tool {
   cancel(): boolean
   overlays(api: ToolApi): Overlay[]
   hint(): string | null
+  /** A warning shown larger than the hint, when the next step could spoil what is drawn. */
+  warning?(): string | null
   cursor?(): string
 }

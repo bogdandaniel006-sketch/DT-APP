@@ -2,8 +2,8 @@ import { constrainDirection } from '../geometry/angles'
 import { angle, distance } from '../geometry/primitives'
 import type { SnapResult } from '../geometry/snapping'
 import { mmToPt } from '../geometry/units'
-import { add, fromAngle, toRad } from '../geometry/vec'
-import { baseName, isGroundLine, nearestGroundLine, projectionName, sideOf, type GroundLine } from '../geometry/dihedral'
+import { add, dot, fromAngle, sub, toRad } from '../geometry/vec'
+import { baseName, downward, isGroundLine, nearestGroundLine, projectionName, sideOf, type GroundLine } from '../geometry/dihedral'
 import { appStore } from '../state/appStore'
 import { documentActions } from '../state/documentStore'
 import type { Vec } from '../types'
@@ -42,6 +42,8 @@ export const createLineTool = (): Tool => {
   let snap: SnapResult | null = null
   let dir: number | null = null
   /** Dihedral mode: a projection of a line just drawn, waiting for the other one to give its traces. */
+  /** Dihedral mode: the end of the line is close to the ground line but not caught on it. */
+  let nearGround = false
   let pending: { id: string; a: Vec; b: Vec; side: 'above' | 'below'; ground: GroundLine } | null = null
 
   /** Next free lower-case letter for a line: r, s, t… */
@@ -74,9 +76,9 @@ export const createLineTool = (): Tool => {
     documentActions.update([id], (s) => ({ ...s, name: projectionName(base, side) }))
     const upper = first.side === 'above' ? first : { a, b }
     const lower = first.side === 'above' ? { a, b } : first
-    const traces = addTraces(api, ground, upper, lower, base)
-    documentActions.update([first.id], (s) => ({ ...s, dihedralLine: { partner: id, traces } }))
-    documentActions.update([id], (s) => ({ ...s, dihedralLine: { partner: first.id, traces } }))
+    const { made: traces, merged } = addTraces(api, ground, upper, lower, base)
+    documentActions.update([first.id], (s) => ({ ...s, dihedralLine: { partner: id, traces, merged } }))
+    documentActions.update([id], (s) => ({ ...s, dihedralLine: { partner: first.id, traces, merged } }))
     documentActions.endGesture()
   }
 
@@ -91,6 +93,15 @@ export const createLineTool = (): Tool => {
     cursor = r.p
     snap = r.snap
     dir = r.dir
+    nearGround = false
+    if (appStore.get().dihedral && !snap?.kind) {
+      const page = api.pageAt(start)
+      const g = nearestGroundLine(api.shapes.filter((s) => s.page === page && isGroundLine(s)) as GroundLine[], cursor)
+      if (g) {
+        const off = Math.abs(dot(sub(cursor, g.a), downward(g.a, g.b)))
+        nearGround = off > api.px(0.5) && off < api.px(14)
+      }
+    }
   }
 
   const finish = (api: ToolApi) => {
@@ -149,6 +160,11 @@ export const createLineTool = (): Tool => {
       }
       out.push(...snapOverlay(snap))
       return out
+    },
+    warning() {
+      if (nearGround) return '¡Engancha el extremo justo en la línea de tierra para que las trazas cuadren!'
+      if (pending) return '¡Ojo! Si la próxima línea no es la otra proyección de esta recta, pulsa Esc antes'
+      return null
     },
     hint() {
       if (!start && pending) {

@@ -197,7 +197,7 @@ const THIN_DASHED = { ...LAYER_PENCIL.construccion, dashed: true }
  * Traces off the sheet, or of a line parallel to the ground line, are left out.
  * Returns the ids of everything it drew.
  */
-export const addTraces = (api: ToolApi, ground: GroundLine, upper: { a: Vec; b: Vec }, lower: { a: Vec; b: Vec }, line: string): string[] => {
+export const addTraces = (api: ToolApi, ground: GroundLine, upper: { a: Vec; b: Vec }, lower: { a: Vec; b: Vec }, line: string): { made: string[]; merged: { id: string; added: string }[] } => {
   const n = downward(ground.a, ground.b)
   const page = api.pageAt(upper.a)
   const r = appStore.get().pageRects[page]
@@ -205,6 +205,8 @@ export const addTraces = (api: ToolApi, ground: GroundLine, upper: { a: Vec; b: 
   const taken = new Set(api.shapes.filter((s) => s.page === page && s.name).map((s) => baseName(s.name!)))
   const free = (letter: string) => (taken.has(letter) ? `${letter}${line}` : letter)
   const made: string[] = []
+  /** Names added with ≡ to points that were already there, to be taken off again if the line goes. */
+  const merged: { id: string; added: string }[] = []
   const named: { id: string; p: Vec; name: string }[] = api.shapes
     .filter((s) => s.page === page && s.kind === 'point' && !s.text && s.name)
     .map((s) => ({ id: s.id, p: (s as { p: Vec }).p, name: s.name! }))
@@ -227,6 +229,7 @@ export const addTraces = (api: ToolApi, ground: GroundLine, upper: { a: Vec; b: 
     if (there) {
       there.name = `${there.name}≡${name}`
       documentActions.update([there.id], (s) => ({ ...s, name: there.name }))
+      if (!made.includes(there.id)) merged.push({ id: there.id, added: `≡${name}` })
       return
     }
     const ids = api.create([{ kind: 'point', p, name }])
@@ -254,7 +257,7 @@ export const addTraces = (api: ToolApi, ground: GroundLine, upper: { a: Vec; b: 
     }
     namedPoint(trace, projectionName(t.base, t.side))
   }
-  return made
+  return { made, merged }
 }
 
 /**
@@ -272,8 +275,9 @@ export const renameShape = (id: string, next: string) => {
   // Only a true pair: a pasted copy still points at the original line, whose traces it must not take.
   const partnerShape = s.dihedralLine && shapes.find((x) => x.id === s.dihedralLine!.partner)
   if (s.dihedralLine && greek && partnerShape?.dihedralLine?.partner === id) {
-    const { partner, traces } = s.dihedralLine
+    const { partner, traces, merged = [] } = s.dihedralLine
     const base = greek
+    for (const m of merged) documentActions.update([m.id], (x) => ({ ...x, name: x.name?.replace(m.added, '') || undefined }))
     const mark = (name?: string) => (name ? name.slice(baseName(name).length) : '')
     documentActions.remove(traces)
     documentActions.update([id], (x) => ({ ...x, name: base + mark(s.name), dihedralLine: undefined }))

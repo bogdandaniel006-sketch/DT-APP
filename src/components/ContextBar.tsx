@@ -494,6 +494,12 @@ export const ContextBar = () => {
   const flipKey = useStore(shortcutStore, (s) => s.keys.flip)
 
   const hint = tools[tool].hint()
+  const shapesNow = useStore(documentStore, (s) => s.shapes)
+  // A line of dihedral mode selected: a Greek name turns it into a plane, and its traces go.
+  const pickedLine = tool === 'select' && selection.length === 1 ? shapesNow.find((s) => s.id === selection[0] && s.dihedralLine) : undefined
+  const warning =
+    tools[tool].warning?.() ??
+    (pickedLine ? '¡Ojo! Con una letra griega la recta pasa a ser un plano y se borran sus trazas!' : null)
   const showSelection = tool === 'select' && selection.length > 0
   const showPencil = PENCIL_TOOLS.includes(tool)
   const measureTool = tool === 'measure-distance' || tool === 'measure-angle' ? tool : null
@@ -507,6 +513,16 @@ export const ContextBar = () => {
   return (
     // On a phone it sits above the row of tools, and its options wrap instead of running off the screen.
     <div className="pointer-events-none absolute inset-x-0 bottom-5 z-20 flex flex-col items-center gap-2 max-sm:bottom-[66px] max-sm:px-2 short:bottom-2 short:pl-[184px]">
+      {warning && (
+        <p
+          key={warning}
+          role="status"
+          className="animate-pop max-w-[min(640px,100%)] rounded-xl border border-amber-400 bg-amber-50 px-3.5 py-1.5 text-center text-[13.5px] font-semibold text-amber-900 shadow-[0_2px_12px_rgba(180,83,9,0.18)] max-sm:text-[12px]"
+          data-testid="warning"
+        >
+          ⚠️ {warning}
+        </p>
+      )}
       <div className="flex max-w-full items-center gap-2">
         {hint && (
           <p
